@@ -1,5 +1,5 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8\n"
+msgstr "Content-Type: text/plain; charset=UTF-8"
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:715
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:864
