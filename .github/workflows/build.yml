@@ -135,9 +135,8 @@ jobs:
             make defconfig
             grep -E 'CONFIG_(ALL|PACKAGE_luci-.*clientmgr|PACKAGE_liblucihttp|LUCI_LANG_zh_Hans|LUCI_JSMIN|LUCI_CSSTIDY|USE_APK)' .config || true
             make -j"$(nproc)" package/feeds/base/lua/host/compile V=s
-            make -j"$(nproc)" package/feeds/base/lua/compile V=s
             make -j"$(nproc)" package/feeds/luci/luci-base/host/compile V=s
-            make -j"$(nproc)" package/feeds/clientmgr/luci-app-clientmgr/compile V=s
+            make -j"$(nproc)" NO_DEPS=1 package/feeds/clientmgr/luci-app-clientmgr/compile V=s
             mkdir -p "$GITHUB_WORKSPACE/dist"
             find bin -type f -name 'luci-*clientmgr*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
             ls -lh "$GITHUB_WORKSPACE/dist/"
