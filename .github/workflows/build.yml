@@ -100,12 +100,12 @@ jobs:
       - name: Configure feeds and install clientmgr
         working-directory: ${{ runner.temp }}/sdk
         run: |
-          grep -E '^src-git(-full)? (base|luci) ' feeds.conf.default > feeds.conf
+          grep -E '^src-git(-full)? (base|packages|luci) ' feeds.conf.default > feeds.conf
           echo "src-link clientmgr $GITHUB_WORKSPACE/applications" >> feeds.conf
           cat feeds.conf
           ./scripts/feeds update -a
           ./scripts/feeds install -a -p clientmgr
-          ./scripts/feeds install luci-base
+          ./scripts/feeds install luci-base csstidy lua
 
       - name: Validate i18n template (.pot) and zh_Hans translation (.po)
         run: |
@@ -120,6 +120,11 @@ jobs:
       - name: Compile luci-app-clientmgr packages
         working-directory: ${{ runner.temp }}/sdk
         run: |
+          cat >> .config << 'EOF'
+          CONFIG_PACKAGE_luci-app-clientmgr=m
+          CONFIG_PACKAGE_luci-i18n-clientmgr-zh-cn=m
+          CONFIG_LUCI_LANG_zh_Hans=y
+          EOF
           make defconfig
           make package/luci-app-clientmgr/compile V=s
           mkdir -p "$GITHUB_WORKSPACE/dist"
