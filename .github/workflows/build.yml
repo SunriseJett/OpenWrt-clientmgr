@@ -104,8 +104,9 @@ jobs:
           echo "src-link clientmgr $GITHUB_WORKSPACE/applications" >> feeds.conf
           cat feeds.conf
           ./scripts/feeds update -a
+          ./scripts/feeds install -a -p base
           ./scripts/feeds install -a -p clientmgr
-          ./scripts/feeds install luci-base csstidy lua
+          ./scripts/feeds install luci-base csstidy
 
       - name: Validate i18n template (.pot) and zh_Hans translation (.po)
         run: |
@@ -122,17 +123,20 @@ jobs:
         run: |
           {
             cat >> .config << 'EOF'
+          # CONFIG_ALL is not set
           CONFIG_PACKAGE_luci-app-clientmgr=m
           CONFIG_PACKAGE_luci-i18n-clientmgr-zh-cn=m
           CONFIG_LUCI_LANG_zh_Hans=y
           # CONFIG_LUCI_CSSTIDY is not set
           # CONFIG_LUCI_SRCDIET is not set
+          # CONFIG_PACKAGE_liblucihttp-lua is not set
           EOF
             make defconfig
-            grep -E 'CONFIG_(PACKAGE_luci-.*clientmgr|LUCI_LANG_zh_Hans|LUCI_JSMIN|LUCI_CSSTIDY|USE_APK)' .config || true
-            make package/feeds/base/lua/host/compile V=s
-            make package/feeds/luci/luci-base/host/compile V=s
-            make package/feeds/clientmgr/luci-app-clientmgr/compile V=s
+            grep -E 'CONFIG_(ALL|PACKAGE_luci-.*clientmgr|PACKAGE_liblucihttp|LUCI_LANG_zh_Hans|LUCI_JSMIN|LUCI_CSSTIDY|USE_APK)' .config || true
+            make -j"$(nproc)" package/feeds/base/lua/host/compile V=s
+            make -j"$(nproc)" package/feeds/base/lua/compile V=s
+            make -j"$(nproc)" package/feeds/luci/luci-base/host/compile V=s
+            make -j"$(nproc)" package/feeds/clientmgr/luci-app-clientmgr/compile V=s
             mkdir -p "$GITHUB_WORKSPACE/dist"
             find bin -type f -name 'luci-*clientmgr*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
             ls -lh "$GITHUB_WORKSPACE/dist/"
