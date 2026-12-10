@@ -120,18 +120,32 @@ jobs:
       - name: Compile luci-app-clientmgr packages
         working-directory: ${{ runner.temp }}/sdk
         run: |
-          cat >> .config << 'EOF'
+          {
+            cat >> .config << 'EOF'
           CONFIG_PACKAGE_luci-app-clientmgr=m
           CONFIG_PACKAGE_luci-i18n-clientmgr-zh-cn=m
           CONFIG_LUCI_LANG_zh_Hans=y
+          # CONFIG_LUCI_CSSTIDY is not set
+          # CONFIG_LUCI_SRCDIET is not set
           EOF
-          make defconfig
-          make package/luci-app-clientmgr/compile V=s
-          mkdir -p "$GITHUB_WORKSPACE/dist"
-          cp -v bin/packages/*/clientmgr/*.apk "$GITHUB_WORKSPACE/dist/"
-          ls -lh "$GITHUB_WORKSPACE/dist/"
-          test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-app-clientmgr-*.apk' -print -quit)"
-          test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-i18n-clientmgr-zh-cn-*.apk' -print -quit)"
+            make defconfig
+            grep -E 'CONFIG_(PACKAGE_luci-.*clientmgr|LUCI_LANG_zh_Hans|LUCI_JSMIN|LUCI_CSSTIDY|USE_APK)' .config || true
+            make package/feeds/base/lua/host/compile V=s
+            make package/feeds/luci/luci-base/host/compile V=s
+            make package/feeds/clientmgr/luci-app-clientmgr/compile V=s
+            mkdir -p "$GITHUB_WORKSPACE/dist"
+            find bin -type f -name 'luci-*clientmgr*.apk' -exec cp -v {} "$GITHUB_WORKSPACE/dist/" \;
+            ls -lh "$GITHUB_WORKSPACE/dist/"
+            test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-app-clientmgr-*.apk' -print -quit)"
+            test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-i18n-clientmgr-zh-cn-*.apk' -print -quit)"
+          } > "$RUNNER_TEMP/compile.log" 2>&1 || {
+            echo '### Compile failed (tail)' >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/compile.log" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          cat "$RUNNER_TEMP/compile.log"
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
