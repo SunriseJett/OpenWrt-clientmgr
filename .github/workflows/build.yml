@@ -121,6 +121,7 @@ jobs:
       - name: Compile luci-app-clientmgr packages
         working-directory: ${{ runner.temp }}/sdk
         run: |
+          set -o pipefail
           {
             cat >> .config << 'EOF'
           # CONFIG_ALL is not set
@@ -142,14 +143,13 @@ jobs:
             ls -lh "$GITHUB_WORKSPACE/dist/"
             test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-app-clientmgr-*.apk' -print -quit)"
             test -n "$(find "$GITHUB_WORKSPACE/dist" -name 'luci-i18n-clientmgr-zh-cn-*.apk' -print -quit)"
-          } > "$RUNNER_TEMP/compile.log" 2>&1 || {
-            echo '### Compile failed (tail)' >> "$GITHUB_STEP_SUMMARY"
+          } 2>&1 | tee "$RUNNER_TEMP/compile.log" || {
+            echo '### Compile failed (matched errors)' >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
-            tail -n 120 "$RUNNER_TEMP/compile.log" | tee -a "$GITHUB_STEP_SUMMARY"
+            grep -E -B 10 -A 5 'ERROR:|fatal error:|failed to build|\*\*\* \[' "$RUNNER_TEMP/compile.log" | tail -n 120 >> "$GITHUB_STEP_SUMMARY" || true
             echo '```' >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
-          cat "$RUNNER_TEMP/compile.log"
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
