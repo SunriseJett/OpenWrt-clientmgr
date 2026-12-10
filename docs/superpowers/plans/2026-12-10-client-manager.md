@@ -6,7 +6,7 @@
 
 **Architecture:** 无常驻进程。LuCI JS 页面通过 rpcd ucode 后端（ubus 对象 `luci.clientmgr`）读写。所有"把配置变成运行时规则"的工作由一个幂等的 `clientmgr apply` 完成：在每个局域网网桥成员端口上挂 clsact，用两个共享 tc block 做按 MAC 的计数、拉黑丢包、以及把被限速设备的流量重定向到两个 IFB 上的 HTB；另有一个独立 nftables 表兜底拉黑；Wi-Fi 拉黑用 hostapd ubus 封禁。业务逻辑写成纯函数模块，所有系统调用集中在 `clientmgr.sys`，单元测试注入假的 sys。
 
-**Tech Stack:** ucode（rpcd-mod-ucode、ucode-mod-uci/ubus/fs）、LuCI JS（`baseclass`/`rpc`/`ui`/`poll`/`form` 不用）、tc（clsact + shared block + flower + mirred + skbedit + HTB + fq_codel）、IFB、nftables（fw4 之外的独立表）、hostapd ubus、OpenWrt 25.12.6 SDK（GitHub Actions）、QEMU armsr-armv8 虚拟机（本地集成测试）。
+**Tech Stack:** ucode（rpcd-mod-ucode、ucode-mod-uci/ubus/fs）、LuCI JS（`baseclass`/`rpc`/`ui`/`poll`）、tc（clsact + shared block + flower + mirred + skbedit + HTB + fq_codel）、IFB、nftables（fw4 之外的独立表）、hostapd ubus、OpenWrt 25.12.6 SDK（GitHub Actions）、QEMU armsr-armv8 虚拟机（本地集成测试）。
 
 **Spec:** `docs/superpowers/specs/2026-12-10-client-manager-design.md`
 
@@ -117,7 +117,7 @@ config device 'd_aabbccddeeff'     # 段名 = 'd_' + 去掉冒号的小写 MAC
 ```
 
 错误/警告码（前端按码翻译，后端 `detail` 只放技术细节）：
-`E_INVALID_MAC E_INVALID_IP E_IP_OUT_OF_SUBNET E_IP_RESERVED E_IP_STATIC_CONFLICT E_STATIC_SHARED E_DEVICE_NO_NETWORK E_INVALID_REMARK E_INVALID_RATE E_SELF_BLOCK E_ROUTER_BLOCK E_HW_OFFLOAD E_NO_SHAPER E_NOT_WIFI E_HOSTAPD E_APPLY_FAILED E_INTERNAL W_IP_IN_USE W_IP_OUTSIDE_POOL W_PORT_BUSY W_ALLOWLIST W_HW_OFFLOAD_STATS`
+`E_INVALID_MAC E_INVALID_IP E_IP_OUT_OF_SUBNET E_IP_RESERVED E_IP_STATIC_CONFLICT E_STATIC_SHARED E_STATIC_FOREIGN E_DEVICE_NO_NETWORK E_INVALID_REMARK E_INVALID_RATE E_SELF_BLOCK E_ROUTER_BLOCK E_HW_OFFLOAD E_NO_SHAPER E_NOT_WIFI E_HOSTAPD E_APPLY_FAILED E_INTERNAL W_IP_IN_USE W_IP_OUTSIDE_POOL W_PORT_BUSY W_ALLOWLIST W_HW_OFFLOAD_STATS`
 
 ---
 
@@ -304,8 +304,6 @@ eq(map(list, d => d.online), [true, true, true, true, false, false]); // 在线�
   - `removeOwned(sys) -> int`：删除所有 `clientmgr='1'` 的段，返回个数。
   - `dnsmasq` hostname 写入前去掉不合法字符（只留字母数字和 `-`），备注名为中文时 `name` 留空。
 
-  > 注：在错误码列表里加 `E_STATIC_FOREIGN`。
-
 - [ ] **Step 1: 写失败测试**：
 
 ```
@@ -342,7 +340,7 @@ eq(removeOwned(fs), 1);  // 只剩新建的 00:05
   - `buildAll(input) -> [string]`（`tc -batch` 行），`input = { ports, cidrs: {v4, v6}, devices: [{mac, slot, blocked, dl_mbps, ul_mbps}], shaping: bool }`：
     - 每个 usable 端口：`qdisc replace dev P clsact ingress_block 40211 egress_block 40212`（端口已挂我们的就不重复）。
     - 两个 block 先 `filter del block N`（全清）再加：
-      - prio 100：被拉黑设备 → ingress block `flower src_mac M action drop`；egress block `flower dst_mac M action drop`。
+      - prio 100：被拉黑设备 → ingress block `flower src_mac M action drop`；egress block `flower dst_mac M action drop`（同时在 L2 阻断经 CPU 转发的局域网互访，无需额外的 bridge nft 表）。
       - prio 200：局域网排除 → ingress block `protocol ip flower dst_ip C action ok`、`protocol ipv6 flower dst_ip C action ok`；egress block 同样用 `src_ip`；外加 egress `flower dst_mac 01:00:00:00:00:00/01:00:00:00:00:00 action ok`，ingress 同样匹配 `dst_mac` 组播/广播。
       - prio 300：每个有编号的设备，`handle <slot>`：未限速 → `flower src_mac M action gact ok`（ingress）/ `dst_mac M`（egress）；限速且 `shaping` 为真 → `action skbedit priority 1:<hex(0x100+slot)> pipe action mirred egress redirect dev cm-ifb-ul|dl`。
     - `shaping` 为真且有限速设备时：IFB 两个设备上 `qdisc replace root handle 1: htb default fff0`、`class 1:fff0 htb rate 10gbit`、每个限速设备 `class 1:<hex(0x100+slot)> htb rate <kbit>kbit ceil <kbit>kbit` + 叶子 `fq_codel`。`kbit = round(mbps * 1000)`。IFB 设备本身的创建/启用由 apply 用 `ip link` 完成，不在 batch 里。
@@ -521,7 +519,7 @@ ok(fsTcFail.files['/tmp/clientmgr/state.json'] != null);
 | `set_block` | `{mac, blocked: bool, self_mac}` | `{ warnings }`（含 `W_ALLOWLIST`） |
 | `set_limit` | `{mac, dl_mbps, ul_mbps}` | `{ warnings }` |
 | `reconnect` | `{mac}` | `{}` |
-| `clear_all` | `{remove_static: bool}` | `{ removed_static }` |
+| `clear_all` | `{remove_static: bool}` | `{ removed_static }`；先把所有 `device` 段的 `blocked` 置 `0`、`dl_mbps`/`ul_mbps` 清空并 commit（保留备注），再调用 `clearAll`，确保重启后不会恢复规则 |
 
   - 拉黑校验：`mac == self_mac` → `E_SELF_BLOCK`；在 `routerMacs` 中 → `E_ROUTER_BLOCK`。
   - 限速校验：硬件卸载开启 → `E_HW_OFFLOAD`；`features.ifb` 或 `features.flower` 为假 → `E_NO_SHAPER`。两项都为空 = 取消限速，总是允许。
@@ -606,7 +604,7 @@ for (const c of ALL_CODES) assert.doesNotMatch(util.errorText(c), /Unexpected/);
 - 顶部提示条：`status.warnings` 与 `offload.hw`；"在线 N 台 · 已拉黑 M 台"；刷新间隔下拉（1/2/5 秒/暂停，存 `localStorage['clientmgr.interval']`，默认 2）；"清除所有规则"按钮（确认框里带"同时删除插件建立的静态租约"勾选）。
 - 搜索框（名称/IP/MAC），点表头按名称/IP/下载/上传排序。
 - 表格列：名称（✎ 编辑）、连接、IP（📌 静态）、MAC、下载、上传、状态（"本机"、"已拉黑"、"限速 下/上"）、操作（编辑 / 拉黑或解除 / 重连）。只有一个网络时不显示"网络"列。离线行灰色。
-- 编辑对话框：备注、静态 IP 开关 + 地址（即时校验，网段内提示池外）、下载/上传上限；保存按顺序调用 `set_remark` → `set_static|clear_static` → `set_limit`，任一步失败停在对话框并显示 `errorText`；`W_IP_IN_USE` 弹确认后带 `force:true` 重试；`E_STATIC_FOREIGN` 弹确认后带 `delete_foreign:true` 重试。
+- 编辑对话框：备注、静态 IP 开关 + 地址（即时校验，网段内提示池外）、下载/上传上限；保存按顺序调用 `set_remark` → `set_static|clear_static` → `set_limit`，任一步失败停在对话框并显示 `errorText`；`W_IP_IN_USE` 弹确认后带 `force:true` 重试；`E_STATIC_FOREIGN` 弹确认后带 `delete_foreign:true` 重试；静态 IP 保存成功后提示"设备重新连接或租约到期后生效"，若为在线 Wi-Fi 设备则附带"立即重连"按钮。
 - 限速输入在 `E_HW_OFFLOAD`/`E_NO_SHAPER` 条件下置灰并显示原因（来自 `status`）。
 - 拉黑按钮：本机行置灰（tooltip"不能拉黑正在使用的设备"）；whoami 失败时允许拉黑但弹确认"无法识别本机，请确认这不是你正在使用的设备"。
 - 重连按钮只在 Wi-Fi 在线设备上可用。
@@ -622,7 +620,7 @@ for (const c of ALL_CODES) assert.doesNotMatch(util.errorText(c), /Unexpected/);
   5. 在 VM 里 `uci set firewall.@defaults[0].flow_offloading_hw=1; uci commit firewall` 后刷新 → 顶部提示，限速输入置灰。
   6. 在 VM 里停止 rpcd 5 秒 → 页面出现一条提示、表格保留；rpcd 恢复后提示可关闭、数据继续刷新。
   7. 拉黑"本机"（从 `c1` 打开页面不便时，把 whoami 改为返回 `c1` 的 IP 来模拟）按钮置灰。
-- [ ] **Step 3: 写 `zh_Hans/clientmgr.po`** 覆盖所有字符串。
+- [ ] **Step 3: 生成 `po/templates/clientmgr.pot` 并写 `po/zh_Hans/clientmgr.po`**，覆盖所有 `_()` 字符串。
 - [ ] **Step 4: Commit** `feat: client manager page and zh_Hans translation`
 
 ---
