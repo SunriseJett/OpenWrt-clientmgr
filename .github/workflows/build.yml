@@ -43,6 +43,9 @@ jobs:
           git -C "$RUNNER_TEMP/ucode-src" checkout "${{ env.UCODE_COMMIT }}"
           cmake -S "$RUNNER_TEMP/ucode-src" -B "$RUNNER_TEMP/ucode-build" \
             -DCMAKE_INSTALL_PREFIX="$GITHUB_WORKSPACE/tools/ucode" \
+            -DCMAKE_INSTALL_LIBDIR=lib \
+            -DCMAKE_INSTALL_RPATH='$ORIGIN/../lib' \
+            -DCMAKE_C_FLAGS="-Wno-error" \
             -DUBUS_SUPPORT=OFF \
             -DUCI_SUPPORT=OFF \
             -DULOOP_SUPPORT=OFF \

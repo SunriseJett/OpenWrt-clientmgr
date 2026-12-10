@@ -126,6 +126,13 @@ node --test 'tests/js/*.test.mjs'
 
 ---
 
+## 贡献者
+
+- **SunriseJett** — 项目发起人与真机测试
+- **Google Gemini** (`gemini-code-assist[bot]`) — 协同设计与代码/测试实现
+
+---
+
 ## 许可证
 
 本项目采用 [Apache-2.0](LICENSE) 许可证开源。

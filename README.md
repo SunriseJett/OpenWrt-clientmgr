@@ -126,6 +126,13 @@ See [`docs/dev-notes.md`](docs/dev-notes.md) for OpenWrt 25.12.6 QEMU VM setup a
 
 ---
 
+## Contributors
+
+- **SunriseJett** — Project owner & hardware testing
+- **Google Gemini** (`gemini-code-assist[bot]`) — Co-authored architecture, implementation, and tests
+
+---
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE).
