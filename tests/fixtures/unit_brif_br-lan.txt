@@ -1,0 +1,3 @@
+lan1
+phy0-ap0
+phy1-ap0

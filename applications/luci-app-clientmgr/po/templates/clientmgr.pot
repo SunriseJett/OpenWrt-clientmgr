@@ -1,0 +1,414 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:715
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:864
+msgid "Actions"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1507
+msgid "All rules cleared. Device remarks were kept."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1506
+msgid "All rules cleared. Removed %d static leases created by Client Manager."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1526
+msgid "Also delete static DHCP leases created by Client Manager"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1332
+msgid "Assign Anyway"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1425
+msgid "Assign static IPv4 address"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1314
+msgid "Assign this IP address anyway?"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:840
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:898
+msgid "Block"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:811
+msgid "Blocked"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:922
+msgid "Blocked %s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:889
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1112
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1322
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1348
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1482
+msgid "Cancel"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:199
+msgid "Cannot block the device you are currently using"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:202
+msgid "Cannot block the router itself"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:190
+msgid "Cannot determine which LAN network this device belongs to"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1519
+msgid "Clear All Rules"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1476
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1573
+msgid "Clear all rules"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1407
+msgid "Clear existing rate limit"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1611
+#: applications/luci-app-clientmgr/root/usr/share/luci/menu.d/luci-app-clientmgr.json:3
+msgid "Client Manager"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:881
+msgid "Confirm Block"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:700
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:776
+msgid "Connection"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1357
+msgid "Delete"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1339
+msgid "Delete Static Lease"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:845
+msgid "Device is offline"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:853
+msgid "Disconnect this Wi-Fi device so it reconnects"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:455
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:481
+msgid "Dismiss"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:709
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:800
+msgid "Download"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:819
+msgid "Download / Upload limit (Mbps)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1432
+msgid "Download limit (Mbps)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:764
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:765
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:862
+msgid "Edit"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1458
+msgid "Edit Device — %s (%s)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:129
+msgid "Empty response from router"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:214
+msgid "Failed to communicate with Wi-Fi service (hostapd)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/root/usr/share/rpcd/acl.d/luci-app-clientmgr.json:3
+msgid "Grant access to Client Manager"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:235
+msgid "Hardware flow offloading is enabled: rate limiting is unavailable and speed statistics may be lower than actual"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:756
+msgid "Hostname: %s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:704
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:793
+msgid "IP Address"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1312
+msgid "IP Address In Use"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:181
+msgid "IP address is already assigned to another static lease"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:226
+msgid "IP address is outside the DHCP pool range (still allowed)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:175
+msgid "IP address is outside the LAN subnet"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:178
+msgid "IP address is reserved (network, broadcast, or router address)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:220
+msgid "Internal backend error"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:114
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:172
+msgid "Invalid IPv4 address"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:169
+msgid "Invalid MAC address"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:820
+msgid "Limit %s/%s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:705
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:796
+msgid "MAC Address"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:692
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:758
+msgid "Name"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:696
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:870
+msgid "Network"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
+msgid "No devices found."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
+msgid "No matching devices found."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:771
+msgid "Offline"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:232
+msgid "One or more Wi-Fi networks use an allow-list MAC filter; Wi-Fi blocking may conflict with it"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:671
+msgid "Online: %d · Blocked: %d"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847
+msgid "Only available for online Wi-Fi devices"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1067
+msgid "Optional custom name"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:103
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:107
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:196
+msgid "Rate limit must be between 0.1 and 10000 Mbps, or empty for unlimited"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:208
+msgid "Rate limiting is unavailable because required tc/IFB kernel support is missing"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:205
+msgid "Rate limiting is unavailable while hardware flow offloading is enabled"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:855
+msgid "Reconnect"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1291
+msgid "Reconnect now"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:946
+msgid "Reconnect requested for %s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1567
+msgid "Refresh"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1557
+msgid "Refresh: 1s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1558
+msgid "Refresh: 2s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1559
+msgid "Refresh: 5s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1560
+msgid "Refresh: Paused"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1413
+msgid "Remark"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:135
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:193
+msgid "Remark must be 64 characters or fewer"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:154
+msgid "Request failed"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1106
+msgid "Save"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1303
+msgid "Saved settings for %s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1549
+msgid "Search name, IP, or MAC..."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:217
+msgid "Settings were saved, but applying network rules failed"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:774
+msgid "Signal: %d dBm"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:229
+msgid "Some ports already have another traffic control qdisc (e.g. SQM) and were skipped"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:790
+msgid "Static IP"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:790
+msgid "Static IP (shared lease)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1293
+msgid "Static IP saved. It will take effect after the device reconnects or its DHCP lease expires."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1420
+msgid "Static IPv4"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:714
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:823
+msgid "Status"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:223
+msgid "This IP address is currently used by another online device"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:808
+msgid "This device"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:211
+msgid "This device is not currently connected via Wi-Fi"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:184
+msgid "This static lease is shared by multiple MAC addresses; please edit it on the DHCP and DNS page"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:187
+msgid "This static lease was not created by Client Manager. Delete it anyway?"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1521
+msgid "This will remove all blocking rules, rate limits, traffic counters, and Wi-Fi bans managed by Client Manager. Device remarks will be preserved."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:882
+msgid "Unable to identify your current device. Please confirm this is not the device you are currently using before blocking."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:840
+msgid "Unblock"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:923
+msgid "Unblocked %s"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1162
+msgid "Unchecking will ask to confirm deleting this pre-existing static lease."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:238
+msgid "Unexpected error"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:144
+msgid "Unknown device"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1089
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1098
+msgid "Unlimited"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:713
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:802
+msgid "Upload"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1439
+msgid "Upload limit (Mbps)"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1613
+msgid "View connected LAN devices, set custom remarks and static IPv4 leases, block access, or limit internet speeds."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:150
+msgid "Wired"
+msgstr ""

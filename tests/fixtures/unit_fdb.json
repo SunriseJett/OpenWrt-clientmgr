@@ -1,0 +1,23 @@
+[
+  {
+    "mac": "02:aa:bb:cc:dd:01",
+    "ifname": "lan1",
+    "flags": [],
+    "master": "br-lan",
+    "state": "permanent"
+  },
+  {
+    "mac": "02:00:00:00:00:0b",
+    "ifname": "lan1",
+    "flags": [],
+    "master": "br-lan",
+    "state": ""
+  },
+  {
+    "mac": "02:00:00:00:00:0e",
+    "ifname": "lan1",
+    "flags": [],
+    "master": "br-lan",
+    "state": ""
+  }
+]

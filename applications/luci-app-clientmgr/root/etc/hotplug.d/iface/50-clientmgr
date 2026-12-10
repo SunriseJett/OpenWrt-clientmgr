@@ -1,0 +1,25 @@
+#!/bin/sh
+
+[ "$ACTION" = "ifup" ] || [ "$ACTION" = "ifupdate" ] || exit 0
+[ -n "$INTERFACE" ] || exit 0
+[ -x /usr/sbin/clientmgr ] || exit 0
+
+. /lib/functions.sh
+
+IS_LAN=0
+check_dhcp() {
+	local cfg="$1"
+	local iface ignore dhcpv4
+	config_get iface "$cfg" interface "$cfg"
+	config_get ignore "$cfg" ignore 0
+	config_get dhcpv4 "$cfg" dhcpv4 ""
+	if [ "$iface" = "$INTERFACE" ] && [ "$ignore" != "1" ] && [ "$dhcpv4" != "disabled" ]; then
+		IS_LAN=1
+	fi
+}
+
+config_load dhcp
+config_foreach check_dhcp dhcp
+[ "$IS_LAN" = "1" ] || exit 0
+
+(sleep 3; /usr/sbin/clientmgr apply) >/dev/null 2>&1 &

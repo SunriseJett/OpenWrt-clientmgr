@@ -1,0 +1,7 @@
+{
+  "status": "ENABLED",
+  "phy": "phy0",
+  "freq": 2437,
+  "channel": 6,
+  "ssid": "Home-2G"
+}

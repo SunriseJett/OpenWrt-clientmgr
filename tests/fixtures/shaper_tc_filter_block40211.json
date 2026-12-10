@@ -1,0 +1,109 @@
+[
+  {
+    "protocol": "all",
+    "pref": 100,
+    "kind": "flower",
+    "chain": 0
+  },
+  {
+    "protocol": "all",
+    "pref": 100,
+    "kind": "flower",
+    "chain": 0,
+    "options": {
+      "handle": 1,
+      "keys": {
+        "src_mac": "02:00:00:00:00:02"
+      },
+      "not_in_hw": true,
+      "actions": [
+        {
+          "order": 1,
+          "kind": "gact",
+          "control_action": { "type": "drop" },
+          "stats": { "bytes": 99999, "packets": 100 }
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "ip",
+    "pref": 200,
+    "kind": "flower",
+    "chain": 0,
+    "options": {
+      "handle": 1,
+      "keys": {
+        "eth_type": "ipv4",
+        "dst_ip": "192.168.1.0/24"
+      },
+      "not_in_hw": true,
+      "actions": [
+        {
+          "order": 1,
+          "kind": "gact",
+          "control_action": { "type": "ok" },
+          "stats": { "bytes": 54321, "packets": 50 }
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "all",
+    "pref": 300,
+    "kind": "flower",
+    "chain": 0
+  },
+  {
+    "protocol": "all",
+    "pref": 300,
+    "kind": "flower",
+    "chain": 0,
+    "options": {
+      "handle": 1,
+      "keys": {
+        "src_mac": "02:00:00:00:00:01"
+      },
+      "not_in_hw": true,
+      "actions": [
+        {
+          "order": 1,
+          "kind": "skbedit",
+          "priority": "1:101",
+          "control_action": { "type": "pipe" },
+          "stats": { "bytes": 12345, "packets": 120, "drops": 0 }
+        },
+        {
+          "order": 2,
+          "kind": "mirred",
+          "mirred_action": "redirect",
+          "direction": "egress",
+          "to_dev": "cm-ifb-ul",
+          "control_action": { "type": "stolen" },
+          "stats": { "bytes": 12345, "packets": 120, "drops": 0 }
+        }
+      ]
+    }
+  },
+  {
+    "protocol": "all",
+    "pref": 300,
+    "kind": "flower",
+    "chain": 0,
+    "options": {
+      "handle": 3,
+      "keys": {
+        "src_mac": "02:00:00:00:00:03"
+      },
+      "not_in_hw": true,
+      "actions": [
+        {
+          "order": 1,
+          "kind": "gact",
+          "control_action": { "type": "ok" },
+          "stats": { "bytes": 500, "packets": 5, "drops": 0 }
+        }
+      ]
+    }
+  }
+]

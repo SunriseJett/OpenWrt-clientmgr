@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p /var/lock
+exec flock /var/lock/clientmgr.lock ucode /usr/share/clientmgr/cli.uc "$@"

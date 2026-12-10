@@ -1,0 +1,32 @@
+{
+  "lan": {
+    ".type": "dhcp",
+    ".name": "lan",
+    "interface": "lan",
+    "start": "100",
+    "limit": "150",
+    "leasetime": "12h"
+  },
+  "guest": {
+    ".type": "dhcp",
+    ".name": "guest",
+    "interface": "guest"
+  },
+  "iot_v6only": {
+    ".type": "dhcp",
+    ".name": "iot_v6only",
+    "interface": "iot_v6only"
+  },
+  "disabled_v4": {
+    ".type": "dhcp",
+    ".name": "disabled_v4",
+    "interface": "lan",
+    "dhcpv4": "disabled"
+  },
+  "wan": {
+    ".type": "dhcp",
+    ".name": "wan",
+    "interface": "wan",
+    "ignore": "1"
+  }
+}

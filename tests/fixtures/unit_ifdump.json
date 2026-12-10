@@ -1,0 +1,67 @@
+{
+  "interface": [
+    {
+      "interface": "loopback",
+      "up": true,
+      "l3_device": "lo",
+      "device": "lo",
+      "ipv4-address": [
+        { "address": "127.0.0.1", "mask": 8 }
+      ]
+    },
+    {
+      "interface": "lan",
+      "up": true,
+      "l3_device": "br-lan",
+      "device": "br-lan",
+      "ipv4-address": [
+        { "address": "192.168.1.1", "mask": 24 }
+      ],
+      "ipv6-address": [
+        { "address": "fd12:3456:789a::1", "mask": 64 }
+      ],
+      "ipv6-prefix-assignment": [
+        {
+          "address": "fd12:3456:789a::",
+          "mask": 64,
+          "local-address": { "address": "fd12:3456:789a::1", "mask": 64 }
+        },
+        {
+          "address": "2408:8000:1:2::",
+          "mask": 64,
+          "local-address": { "address": "2408:8000:1:2::1", "mask": 64 }
+        }
+      ]
+    },
+    {
+      "interface": "guest",
+      "up": true,
+      "l3_device": "br-guest",
+      "device": "br-guest",
+      "ipv4-address": [
+        { "address": "192.168.20.1", "mask": 24 }
+      ],
+      "ipv6-address": [],
+      "ipv6-prefix-assignment": []
+    },
+    {
+      "interface": "iot_v6only",
+      "up": true,
+      "l3_device": "br-iot",
+      "device": "br-iot",
+      "ipv4-address": [],
+      "ipv6-address": [
+        { "address": "fd99::1", "mask": 64 }
+      ]
+    },
+    {
+      "interface": "wan",
+      "up": true,
+      "l3_device": "eth1",
+      "device": "eth1",
+      "ipv4-address": [
+        { "address": "203.0.113.10", "mask": 24 }
+      ]
+    }
+  ]
+}

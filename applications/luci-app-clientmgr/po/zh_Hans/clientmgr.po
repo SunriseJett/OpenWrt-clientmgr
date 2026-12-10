@@ -1,0 +1,423 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-clientmgr\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
+"Last-Translator: luci-app-clientmgr\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:715
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:864
+msgid "Actions"
+msgstr "操作"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1507
+msgid "All rules cleared. Device remarks were kept."
+msgstr "已清除所有规则，设备备注名已保留。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1506
+msgid "All rules cleared. Removed %d static leases created by Client Manager."
+msgstr "已清除所有规则，并删除了 %d 条由客户端管理创建的静态租约。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1526
+msgid "Also delete static DHCP leases created by Client Manager"
+msgstr "同时删除插件建立的静态租约"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1332
+msgid "Assign Anyway"
+msgstr "仍然分配"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1425
+msgid "Assign static IPv4 address"
+msgstr "绑定静态 IPv4 地址"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1314
+msgid "Assign this IP address anyway?"
+msgstr "确定仍要分配此 IP 地址吗？"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:840
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:898
+msgid "Block"
+msgstr "拉黑"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:811
+msgid "Blocked"
+msgstr "已拉黑"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:922
+msgid "Blocked %s"
+msgstr "已拉黑 %s"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:889
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1112
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1322
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1348
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1482
+msgid "Cancel"
+msgstr "取消"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:199
+msgid "Cannot block the device you are currently using"
+msgstr "不能拉黑正在使用的设备"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:202
+msgid "Cannot block the router itself"
+msgstr "不能拉黑路由器自身"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:190
+msgid "Cannot determine which LAN network this device belongs to"
+msgstr "无法确定该设备所属的局域网"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1519
+msgid "Clear All Rules"
+msgstr "清除所有规则"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1476
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1573
+msgid "Clear all rules"
+msgstr "清除所有规则"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1407
+msgid "Clear existing rate limit"
+msgstr "清除已设限速"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1611
+#: applications/luci-app-clientmgr/root/usr/share/luci/menu.d/luci-app-clientmgr.json:3
+msgid "Client Manager"
+msgstr "客户端管理"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:881
+msgid "Confirm Block"
+msgstr "确认拉黑"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:700
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:776
+msgid "Connection"
+msgstr "连接"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1357
+msgid "Delete"
+msgstr "删除"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1339
+msgid "Delete Static Lease"
+msgstr "删除静态租约"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:845
+msgid "Device is offline"
+msgstr "设备已离线"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:853
+msgid "Disconnect this Wi-Fi device so it reconnects"
+msgstr "断开该 Wi-Fi 设备连接以促使其重连"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:455
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:481
+msgid "Dismiss"
+msgstr "关闭"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:709
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:800
+msgid "Download"
+msgstr "下载"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:819
+msgid "Download / Upload limit (Mbps)"
+msgstr "下载 / 上传上限 (Mbps)"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1432
+msgid "Download limit (Mbps)"
+msgstr "下载上限 (Mbps)"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:764
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:765
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:862
+msgid "Edit"
+msgstr "编辑"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1458
+msgid "Edit Device — %s (%s)"
+msgstr "编辑设备 — %s (%s)"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:129
+msgid "Empty response from router"
+msgstr "路由器返回了空响应"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:214
+msgid "Failed to communicate with Wi-Fi service (hostapd)"
+msgstr "与 Wi-Fi 服务 (hostapd) 通信失败"
+
+#: applications/luci-app-clientmgr/root/usr/share/rpcd/acl.d/luci-app-clientmgr.json:3
+msgid "Grant access to Client Manager"
+msgstr "授予访问客户端管理的权限"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:235
+msgid "Hardware flow offloading is enabled: rate limiting is unavailable and speed statistics may be lower than actual"
+msgstr "检测到已开启硬件流量卸载，限速不可用，网速统计可能偏低"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:756
+msgid "Hostname: %s"
+msgstr "主机名：%s"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:704
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:793
+msgid "IP Address"
+msgstr "IP 地址"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1312
+msgid "IP Address In Use"
+msgstr "IP 地址已被占用"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:181
+msgid "IP address is already assigned to another static lease"
+msgstr "该 IP 地址已分配给其他静态租约"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:226
+msgid "IP address is outside the DHCP pool range (still allowed)"
+msgstr "该 IP 地址不在 DHCP 地址池范围内（仍允许保存）"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:175
+msgid "IP address is outside the LAN subnet"
+msgstr "IP 地址不在该局域网网段内"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:178
+msgid "IP address is reserved (network, broadcast, or router address)"
+msgstr "该 IP 地址为保留地址（网络地址、广播地址或路由器自身地址）"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:220
+msgid "Internal backend error"
+msgstr "后端内部错误"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:114
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:172
+msgid "Invalid IPv4 address"
+msgstr "无效的 IPv4 地址"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:169
+msgid "Invalid MAC address"
+msgstr "无效的 MAC 地址"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:820
+msgid "Limit %s/%s"
+msgstr "限速 %s/%s"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:705
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:796
+msgid "MAC Address"
+msgstr "MAC 地址"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:692
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:758
+msgid "Name"
+msgstr "名称"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:696
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:870
+msgid "Network"
+msgstr "网络"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
+msgid "No devices found."
+msgstr "暂无设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
+msgid "No matching devices found."
+msgstr "未找到匹配的设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:771
+msgid "Offline"
+msgstr "离线"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:232
+msgid "One or more Wi-Fi networks use an allow-list MAC filter; Wi-Fi blocking may conflict with it"
+msgstr "检测到部分 Wi-Fi 使用了“仅允许列表”MAC 过滤，Wi-Fi 拉黑可能与其冲突"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:671
+msgid "Online: %d · Blocked: %d"
+msgstr "在线 %d 台 · 已拉黑 %d 台"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847
+msgid "Only available for online Wi-Fi devices"
+msgstr "仅适用于在线的 Wi-Fi 设备"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1067
+msgid "Optional custom name"
+msgstr "可选，自定义显示名称"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:103
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:107
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:196
+msgid "Rate limit must be between 0.1 and 10000 Mbps, or empty for unlimited"
+msgstr "限速数值须在 0.1 到 10000 Mbps 之间，留空表示不限速"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:208
+msgid "Rate limiting is unavailable because required tc/IFB kernel support is missing"
+msgstr "缺少所需的 tc/IFB 内核支持，限速不可用"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:205
+msgid "Rate limiting is unavailable while hardware flow offloading is enabled"
+msgstr "已开启硬件流量卸载，限速不可用"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:855
+msgid "Reconnect"
+msgstr "重连"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1291
+msgid "Reconnect now"
+msgstr "立即重连"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:946
+msgid "Reconnect requested for %s"
+msgstr "已向 %s 发送重连指令"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1567
+msgid "Refresh"
+msgstr "刷新"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1557
+msgid "Refresh: 1s"
+msgstr "刷新间隔：1 秒"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1558
+msgid "Refresh: 2s"
+msgstr "刷新间隔：2 秒"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1559
+msgid "Refresh: 5s"
+msgstr "刷新间隔：5 秒"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1560
+msgid "Refresh: Paused"
+msgstr "刷新间隔：暂停"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1413
+msgid "Remark"
+msgstr "备注名"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:135
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:193
+msgid "Remark must be 64 characters or fewer"
+msgstr "备注名不能超过 64 个字符"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:154
+msgid "Request failed"
+msgstr "请求失败"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1106
+msgid "Save"
+msgstr "保存"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1303
+msgid "Saved settings for %s"
+msgstr "已保存 %s 的设置"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1549
+msgid "Search name, IP, or MAC..."
+msgstr "搜索名称、IP 或 MAC..."
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:217
+msgid "Settings were saved, but applying network rules failed"
+msgstr "配置已保存，但应用网络规则失败"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:774
+msgid "Signal: %d dBm"
+msgstr "信号：%d dBm"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:229
+msgid "Some ports already have another traffic control qdisc (e.g. SQM) and were skipped"
+msgstr "部分端口已存在其他流控队列（如 SQM），已跳过这些端口"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:790
+msgid "Static IP"
+msgstr "静态 IP"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:790
+msgid "Static IP (shared lease)"
+msgstr "静态 IP（多 MAC 共用）"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1293
+msgid "Static IP saved. It will take effect after the device reconnects or its DHCP lease expires."
+msgstr "静态 IP 已保存，设备重新连接或租约到期后生效。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1420
+msgid "Static IPv4"
+msgstr "静态 IPv4"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:714
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:823
+msgid "Status"
+msgstr "状态"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:223
+msgid "This IP address is currently used by another online device"
+msgstr "该 IP 地址当前正被其他在线设备使用"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:808
+msgid "This device"
+msgstr "本机"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:211
+msgid "This device is not currently connected via Wi-Fi"
+msgstr "该设备当前未通过 Wi-Fi 连接"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:184
+msgid "This static lease is shared by multiple MAC addresses; please edit it on the DHCP and DNS page"
+msgstr "此静态租约由多个 MAC 地址共用，请前往“DHCP 和 DNS”页面修改"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:187
+msgid "This static lease was not created by Client Manager. Delete it anyway?"
+msgstr "此静态租约不是由客户端管理创建的，确定要删除吗？"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1521
+msgid "This will remove all blocking rules, rate limits, traffic counters, and Wi-Fi bans managed by Client Manager. Device remarks will be preserved."
+msgstr "将删除客户端管理添加的所有拉黑规则、限速规则、流量计数与 Wi-Fi 封禁，设备备注名会被保留。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:882
+msgid "Unable to identify your current device. Please confirm this is not the device you are currently using before blocking."
+msgstr "无法识别本机，请确认这不是你正在使用的设备后再拉黑。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:840
+msgid "Unblock"
+msgstr "解除拉黑"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:923
+msgid "Unblocked %s"
+msgstr "已解除拉黑 %s"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1162
+msgid "Unchecking will ask to confirm deleting this pre-existing static lease."
+msgstr "取消勾选将在保存时询问是否删除这条原有的静态租约。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:238
+msgid "Unexpected error"
+msgstr "未知错误"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:144
+msgid "Unknown device"
+msgstr "未知设备"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1089
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1098
+msgid "Unlimited"
+msgstr "不限速"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:713
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:802
+msgid "Upload"
+msgstr "上传"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1439
+msgid "Upload limit (Mbps)"
+msgstr "上传上限 (Mbps)"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1613
+msgid "View connected LAN devices, set custom remarks and static IPv4 leases, block access, or limit internet speeds."
+msgstr "集中查看局域网设备，设置备注名与静态 IPv4 租约，支持一键拉黑和按设备限速。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/clientmgr/util.js:150
+msgid "Wired"
+msgstr "有线"

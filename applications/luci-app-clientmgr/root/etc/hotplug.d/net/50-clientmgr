@@ -1,0 +1,23 @@
+#!/bin/sh
+
+[ "$ACTION" = "add" ] || exit 0
+[ -x /usr/sbin/clientmgr ] || exit 0
+
+DEV="${DEVICENAME:-$INTERFACE}"
+[ -n "$DEV" ] || exit 0
+
+MATCH=0
+case "$DEV" in
+	phy*-ap*|wlan*)
+		MATCH=1
+		;;
+	*)
+		if [ -e "/sys/class/net/$DEV/master" ]; then
+			MATCH=1
+		fi
+		;;
+esac
+
+[ "$MATCH" = "1" ] || exit 0
+
+(sleep 3; /usr/sbin/clientmgr apply) >/dev/null 2>&1 &

@@ -1,0 +1,68 @@
+[
+  {
+    "dst": "192.168.1.23",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0a",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "fe80::200:ff:fe00:a",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0a",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "192.168.1.50",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0b",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "192.168.1.55",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0c",
+    "state": ["STALE"]
+  },
+  {
+    "dst": "2408:8000:1:2::50",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0d",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "fe80::200:ff:fe00:d",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0d",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "192.168.1.60",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0e",
+    "state": ["STALE"]
+  },
+  {
+    "dst": "192.168.1.61",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:0e",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "192.168.1.1",
+    "dev": "br-lan",
+    "lladdr": "02:aa:bb:cc:dd:01",
+    "state": ["REACHABLE"]
+  },
+  {
+    "dst": "192.168.1.99",
+    "dev": "br-lan",
+    "lladdr": "02:00:00:00:00:99",
+    "state": ["STALE"]
+  },
+  {
+    "dst": "203.0.113.1",
+    "dev": "eth1",
+    "lladdr": "02:00:00:00:00:ee",
+    "state": ["REACHABLE"]
+  }
+]

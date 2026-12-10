@@ -1,0 +1,23 @@
+{
+	"admin/network/clientmgr": {
+		"title": "Client Manager",
+		"order": 35,
+		"action": {
+			"type": "view",
+			"path": "clientmgr/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-clientmgr" ]
+		}
+	},
+	"admin/network/clientmgr/whoami": {
+		"action": {
+			"type": "function",
+			"module": "luci.controller.clientmgr",
+			"function": "whoami"
+		},
+		"depends": {
+			"acl": [ "luci-app-clientmgr" ]
+		}
+	}
+}

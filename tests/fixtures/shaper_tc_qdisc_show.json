@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "noqueue",
+    "handle": "0:",
+    "dev": "lan1",
+    "root": true,
+    "refcnt": 2,
+    "options": {}
+  },
+  {
+    "kind": "clsact",
+    "handle": "ffff:",
+    "dev": "lan1",
+    "parent": "ffff:fff1",
+    "ingress_block": 40211,
+    "egress_block": 40212,
+    "options": {}
+  },
+  {
+    "kind": "noqueue",
+    "handle": "0:",
+    "dev": "phy0-ap0",
+    "root": true,
+    "refcnt": 2,
+    "options": {}
+  },
+  {
+    "kind": "cake",
+    "handle": "8001:",
+    "dev": "eth9",
+    "root": true,
+    "refcnt": 2,
+    "options": {}
+  },
+  {
+    "kind": "ingress",
+    "handle": "ffff:",
+    "dev": "eth9",
+    "parent": "ffff:fff1",
+    "options": {}
+  },
+  {
+    "kind": "clsact",
+    "handle": "ffff:",
+    "dev": "eth10",
+    "parent": "ffff:fff1",
+    "ingress_block": 99,
+    "egress_block": 100,
+    "options": {}
+  },
+  {
+    "kind": "clsact",
+    "handle": "ffff:",
+    "dev": "eth11",
+    "parent": "ffff:fff1",
+    "options": {}
+  }
+]

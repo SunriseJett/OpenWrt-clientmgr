@@ -1,0 +1,34 @@
+{
+	"luci-app-clientmgr": {
+		"description": "Grant access to Client Manager",
+		"read": {
+			"ubus": {
+				"luci.clientmgr": [
+					"status",
+					"devices"
+				]
+			},
+			"uci": [
+				"clientmgr",
+				"dhcp"
+			]
+		},
+		"write": {
+			"ubus": {
+				"luci.clientmgr": [
+					"set_remark",
+					"set_static",
+					"clear_static",
+					"set_block",
+					"set_limit",
+					"reconnect",
+					"clear_all"
+				]
+			},
+			"uci": [
+				"clientmgr",
+				"dhcp"
+			]
+		}
+	}
+}
