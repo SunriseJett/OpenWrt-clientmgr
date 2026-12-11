@@ -3,12 +3,12 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-clientmgr
-PKG_VERSION:=0.1.0
+PKG_VERSION:=0.1.1
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 
 LUCI_TITLE:=Client device manager
-LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +firewall4 +flock +ip-tiny +ip-bridge +kmod-sched-core +kmod-sched-flower +kmod-ifb +tc-tiny
+LUCI_DEPENDS:=+luci-base +rpcd-mod-ucode +ucode-mod-uci +ucode-mod-ubus +ucode-mod-fs +firewall4 +flock +ip +ip-bridge +kmod-sched-core +kmod-sched-flower +kmod-ifb +tc
 LUCI_PKGARCH:=all
 
 define Package/luci-app-clientmgr/conffiles

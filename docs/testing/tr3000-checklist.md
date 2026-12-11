@@ -1,6 +1,6 @@
 # Cudy TR3000 真机测试清单（OpenWrt 25.12.6 + OpenClash）
 
-适用版本：`luci-app-clientmgr` `0.1.0-r1`  
+适用版本：`luci-app-clientmgr` `0.1.1-r1`  
 测试设备：Cudy TR3000（主路由模式，原生 OpenWrt 25.12.6，同时运行 OpenClash）  
 测试方式：由作者在真机按顺序逐项操作；每项请核对"预期"并把"需要贴回的输出"复制反馈，便于快速定位问题。
 
@@ -41,7 +41,7 @@ tc -s filter show block 40211 | head -n 40
 ```
 
 **预期：**
-- `apk add` 无报错，自动装齐依赖（`ip-tiny`、`ip-bridge`、`tc-tiny`、`kmod-sched-core`、`kmod-sched-flower`、`kmod-ifb`、`flock` 等）。
+- `apk add` 无报错，自动装齐依赖（`ip`（兼容 OpenClash 已安装的 `ip-full`，未安装时自动拉取 `ip-tiny`）、`ip-bridge`、`tc`（`tc-tiny` 或 `tc-full`）、`kmod-sched-core`、`kmod-sched-flower`、`kmod-ifb`、`flock` 等）。
 - `nft list table inet clientmgr` 存在，`tc qdisc show` 显示局域网网桥成员口（如 `lan1`、`phy0-ap0`、`phy1-ap0`）已挂 `clsact`（block `40211`/`40212`）。
 - OpenClash 和网络未中断。
 

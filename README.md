@@ -48,7 +48,7 @@ Manage all LAN clients from a single page under **Network → Client Manager**: 
 - Architecture: `noarch` (works on `aarch64`, `x86_64`, `mipsel`, etc.)
 
 Package dependencies installed automatically by `apk`:
-`luci-base`, `rpcd-mod-ucode`, `ucode-mod-uci`, `ucode-mod-ubus`, `ucode-mod-fs`, `firewall4`, `flock`, `ip-tiny`, `ip-bridge`, `kmod-sched-core`, `kmod-sched-flower`, `kmod-ifb`, `tc-tiny`.
+`luci-base`, `rpcd-mod-ucode`, `ucode-mod-uci`, `ucode-mod-ubus`, `ucode-mod-fs`, `firewall4`, `flock`, `ip` (`ip-tiny` or `ip-full`), `ip-bridge`, `kmod-sched-core`, `kmod-sched-flower`, `kmod-ifb`, `tc` (`tc-tiny` or `tc-full`).
 
 ---
 

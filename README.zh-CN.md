@@ -48,7 +48,7 @@
 - 架构：`noarch`（通用，适用于 `aarch64`、`x86_64`、`mipsel` 等）
 
 安装时由 `apk` 自动拉取的依赖：
-`luci-base`、`rpcd-mod-ucode`、`ucode-mod-uci`、`ucode-mod-ubus`、`ucode-mod-fs`、`firewall4`、`flock`、`ip-tiny`、`ip-bridge`、`kmod-sched-core`、`kmod-sched-flower`、`kmod-ifb`、`tc-tiny`。
+`luci-base`、`rpcd-mod-ucode`、`ucode-mod-uci`、`ucode-mod-ubus`、`ucode-mod-fs`、`firewall4`、`flock`、`ip`（`ip-tiny` 或 `ip-full`）、`ip-bridge`、`kmod-sched-core`、`kmod-sched-flower`、`kmod-ifb`、`tc`（`tc-tiny` 或 `tc-full`）。
 
 ---
 
