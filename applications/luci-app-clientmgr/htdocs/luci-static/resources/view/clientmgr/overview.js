@@ -228,6 +228,7 @@ return view.extend({
 		this.selfMac = null;
 
 		this.searchQuery = '';
+		this.activeTab = 'online';
 		this.sortKey = 'default';
 		this.sortAsc = true;
 		this.refreshInterval = readSavedInterval();
@@ -481,7 +482,7 @@ return view.extend({
 		}, _('Dismiss')));
 
 		dom.content(this.noticeEl, [
-			E('div', { 'class': 'alert-message ' + cls + ' cm-banner cm-banner-dismissible' }, children)
+			E('div', { 'class': 'alert-message ' + cls + ' cm-banner cm-banner-dismissible cm-inline-notice' }, children)
 		]);
 	},
 
@@ -492,7 +493,53 @@ return view.extend({
 		var parts = warnings.map(function(w) {
 			return util.errorText(w.code, w.detail);
 		});
-		this.showNotice('warning', parts.join(' · '));
+		this.showToast('warning', parts.join(' · '));
+	},
+
+	showToast: function(level, text, durationMs) {
+		if (!this.toastContainerEl)
+			return;
+
+		var cls = level === 'error' ? 'cm-toast-error'
+			: (level === 'warning' ? 'cm-toast-warning'
+				: (level === 'info' ? 'cm-toast-info' : 'cm-toast-success'));
+		var icon = level === 'error' ? '✕'
+			: (level === 'warning' ? '!'
+				: (level === 'info' ? 'i' : '✓'));
+		var timeout = (typeof durationMs === 'number' && durationMs > 0)
+			? durationMs
+			: ((level === 'error' || level === 'warning') ? 4500 : 2800);
+
+		var toastEl = E('div', { 'class': 'cm-toast ' + cls }, [
+			E('span', { 'class': 'cm-toast-icon', 'aria-hidden': 'true' }, icon),
+			E('span', { 'class': 'cm-toast-text' }, text)
+		]);
+
+		var removed = false;
+		var timer = null;
+		function dismiss() {
+			if (removed)
+				return;
+			removed = true;
+			if (timer)
+				clearTimeout(timer);
+			toastEl.classList.remove('cm-toast-show');
+			setTimeout(function() {
+				if (toastEl.parentNode)
+					toastEl.parentNode.removeChild(toastEl);
+			}, 260);
+		}
+
+		toastEl.addEventListener('click', dismiss);
+		this.toastContainerEl.appendChild(toastEl);
+		if (typeof window.requestAnimationFrame === 'function') {
+			window.requestAnimationFrame(function() {
+				toastEl.classList.add('cm-toast-show');
+			});
+		} else {
+			toastEl.classList.add('cm-toast-show');
+		}
+		timer = setTimeout(dismiss, timeout);
 	},
 
 	refreshStatus: function() {
@@ -568,9 +615,78 @@ return view.extend({
 		this.renderTable();
 	},
 
+	partitionCounts: function() {
+		var counts = { online: 0, offline: 0, blocked: 0 };
+		for (var i = 0; i < this.devices.length; i++) {
+			var d = this.devices[i];
+			if (d.blocked)
+				counts.blocked++;
+			else if (d.online)
+				counts.online++;
+			else
+				counts.offline++;
+		}
+		return counts;
+	},
+
+	switchTab: function(tab) {
+		if (tab !== 'online' && tab !== 'offline' && tab !== 'blocked')
+			tab = 'online';
+		if (this.activeTab === tab)
+			return;
+
+		this.activeTab = tab;
+		this.renderTabs();
+		this.renderTable();
+	},
+
+	renderTabs: function() {
+		if (!this.tabMenuEl)
+			return;
+
+		var self = this;
+		var counts = this.partitionCounts();
+		var tabs = [
+			{ id: 'online', label: _('Online'), count: counts.online },
+			{ id: 'offline', label: _('Offline'), count: counts.offline },
+			{ id: 'blocked', label: _('Blocked'), count: counts.blocked }
+		];
+
+		dom.content(this.tabMenuEl, tabs.map(function(t) {
+			var isActive = self.activeTab === t.id;
+			var countCls = 'cm-tab-count' + (t.id === 'blocked' && t.count > 0 ? ' cm-tab-count-blocked' : '');
+			return E('li', {
+				'class': isActive ? 'cbi-tab' : 'cbi-tab-disabled'
+			}, [
+				E('a', {
+					'href': '#',
+					'click': function(ev) {
+						ev.preventDefault();
+						self.switchTab(t.id);
+					}
+				}, [
+					document.createTextNode(t.label),
+					E('span', { 'class': countCls }, String(t.count))
+				])
+			]);
+		}));
+	},
+
 	filteredAndSortedDevices: function() {
+		var tab = this.activeTab || 'online';
 		var q = this.searchQuery;
 		var list = this.devices.filter(function(d) {
+			if (tab === 'blocked') {
+				if (!d.blocked)
+					return false;
+			} else if (tab === 'offline') {
+				if (d.blocked || d.online)
+					return false;
+			} else {
+				if (d.blocked || !d.online)
+					return false;
+			}
+
 			if (!q)
 				return true;
 
@@ -595,6 +711,8 @@ return view.extend({
 
 		var self = this;
 		var key = this.sortKey;
+		if (tab !== 'online' && (key === 'dl' || key === 'ul'))
+			key = 'default';
 		var dir = this.sortAsc ? 1 : -1;
 
 		list.sort(function(a, b) {
@@ -656,19 +774,14 @@ return view.extend({
 	},
 
 	renderSummary: function() {
+		this.renderTabs();
+
 		if (!this.summaryEl)
 			return;
 
-		var onlineCount = 0;
-		var blockedCount = 0;
-		for (var i = 0; i < this.devices.length; i++) {
-			if (this.devices[i].online)
-				onlineCount++;
-			if (this.devices[i].blocked)
-				blockedCount++;
-		}
-
-		dom.content(this.summaryEl, fmt(_('Online: %d · Blocked: %d'), onlineCount, blockedCount));
+		var counts = this.partitionCounts();
+		dom.content(this.summaryEl, fmt(_('Online: %d · Offline: %d · Blocked: %d'),
+			counts.online, counts.offline, counts.blocked));
 	},
 
 	sortIndicator: function(key) {
@@ -682,6 +795,7 @@ return view.extend({
 			return;
 
 		var self = this;
+		var tab = this.activeTab || 'online';
 		var showNet = this.showMultiNetworkColumn();
 		var rows = this.filteredAndSortedDevices();
 
@@ -696,21 +810,32 @@ return view.extend({
 			headerCells.push(E('th', { 'class': 'th' }, _('Network')));
 		}
 
+		if (tab === 'online') {
+			headerCells.push(E('th', { 'class': 'th' }, _('Connection')));
+		}
+
 		headerCells.push(
-			E('th', { 'class': 'th' }, _('Connection')),
 			E('th', {
 				'class': 'th cm-sortable',
 				'click': function() { self.handleSort('ip'); }
 			}, _('IP Address') + this.sortIndicator('ip')),
-			E('th', { 'class': 'th' }, _('MAC Address')),
-			E('th', {
-				'class': 'th cm-sortable',
-				'click': function() { self.handleSort('dl'); }
-			}, '↓ ' + _('Download') + this.sortIndicator('dl')),
-			E('th', {
-				'class': 'th cm-sortable',
-				'click': function() { self.handleSort('ul'); }
-			}, '↑ ' + _('Upload') + this.sortIndicator('ul')),
+			E('th', { 'class': 'th' }, _('MAC Address'))
+		);
+
+		if (tab === 'online') {
+			headerCells.push(
+				E('th', {
+					'class': 'th cm-sortable',
+					'click': function() { self.handleSort('dl'); }
+				}, '↓ ' + _('Download') + this.sortIndicator('dl')),
+				E('th', {
+					'class': 'th cm-sortable',
+					'click': function() { self.handleSort('ul'); }
+				}, '↑ ' + _('Upload') + this.sortIndicator('ul'))
+			);
+		}
+
+		headerCells.push(
 			E('th', { 'class': 'th' }, _('Status')),
 			E('th', { 'class': 'th right' }, _('Actions'))
 		);
@@ -720,24 +845,32 @@ return view.extend({
 		];
 
 		if (rows.length === 0) {
+			var emptyText;
+			if (tab === 'blocked')
+				emptyText = this.searchQuery ? _('No matching blocked devices found.') : _('No blocked devices.');
+			else if (tab === 'offline')
+				emptyText = this.searchQuery ? _('No matching offline devices found.') : _('No offline devices.');
+			else
+				emptyText = this.searchQuery ? _('No matching online devices found.') : _('No online devices.');
+
 			tableRows.push(E('tr', { 'class': 'tr placeholder' }, [
 				E('td', {
-					'class': 'td center',
+					'class': 'td center cm-empty-cell',
 					'colspan': String(headerCells.length)
-				}, this.searchQuery ? _('No matching devices found.') : _('No devices found.'))
+				}, emptyText)
 			]));
 			dom.content(this.tableEl, tableRows);
 			return;
 		}
 
 		for (var i = 0; i < rows.length; i++) {
-			tableRows.push(this.renderDeviceRow(rows[i], showNet));
+			tableRows.push(this.renderDeviceRow(rows[i], showNet, tab));
 		}
 
 		dom.content(this.tableEl, tableRows);
 	},
 
-	renderDeviceRow: function(dev, showNet) {
+	renderDeviceRow: function(dev, showNet, tab) {
 		var self = this;
 		var isSelf = !!(this.selfMac && dev.mac === this.selfMac);
 		var isRouter = !!dev.is_router;
@@ -767,18 +900,21 @@ return view.extend({
 			}, '✎')
 		]);
 
-		// Connection cell
-		var connText = dev.online ? util.connLabel(dev.conn) : _('Offline');
-		var connTitle = '';
-		if (dev.online && typeof dev.signal === 'number')
-			connTitle = fmt(_('Signal: %d dBm'), dev.signal);
+		// Connection cell (online tab)
+		var connCell = null;
+		if (tab === 'online') {
+			var connText = dev.online ? util.connLabel(dev.conn) : _('Offline');
+			var connTitle = '';
+			if (dev.online && typeof dev.signal === 'number')
+				connTitle = fmt(_('Signal: %d dBm'), dev.signal);
 
-		var connCell = E('td', { 'class': 'td nowrap', 'data-title': _('Connection'), 'title': connTitle }, [
-			E('span', {}, connText),
-			(dev.online && typeof dev.signal === 'number')
-				? E('span', { 'class': 'cm-signal' }, ' (' + dev.signal + ' dBm)')
-				: ''
-		]);
+			connCell = E('td', { 'class': 'td nowrap', 'data-title': _('Connection'), 'title': connTitle }, [
+				E('span', {}, connText),
+				(dev.online && typeof dev.signal === 'number')
+					? E('span', { 'class': 'cm-signal' }, ' (' + dev.signal + ' dBm)')
+					: ''
+			]);
+		}
 
 		// IP cell
 		var ipPrimary = dev.ip || (Array.isArray(dev.ip6) && dev.ip6.length > 0 ? dev.ip6[0] : '-');
@@ -796,11 +932,15 @@ return view.extend({
 		var macCell = E('td', { 'class': 'td nowrap cm-mono', 'data-title': _('MAC Address') },
 			String(dev.mac || '').toUpperCase());
 
-		// Speed cells
-		var dlCell = E('td', { 'class': 'td nowrap', 'data-title': _('Download') },
-			dev.online ? util.formatRate(r.dl) : '-');
-		var ulCell = E('td', { 'class': 'td nowrap', 'data-title': _('Upload') },
-			dev.online ? util.formatRate(r.ul) : '-');
+		// Speed cells (online tab)
+		var dlCell = null;
+		var ulCell = null;
+		if (tab === 'online') {
+			dlCell = E('td', { 'class': 'td nowrap', 'data-title': _('Download') },
+				dev.online ? util.formatRate(r.dl) : '-');
+			ulCell = E('td', { 'class': 'td nowrap', 'data-title': _('Upload') },
+				dev.online ? util.formatRate(r.ul) : '-');
+		}
 
 		// Status badges
 		var badges = [];
@@ -839,21 +979,6 @@ return view.extend({
 			'click': function() { self.handleToggleBlock(dev); }
 		}, dev.blocked ? _('Unblock') : _('Block'));
 
-		var canReconnect = dev.online && isWifiConn(dev.conn);
-		var reconnectTitle = '';
-		if (!dev.online)
-			reconnectTitle = _('Device is offline');
-		else if (!isWifiConn(dev.conn))
-			reconnectTitle = _('Only available for online Wi-Fi devices');
-
-		var reconnectBtn = E('button', {
-			'type': 'button',
-			'class': 'cbi-button cbi-button-neutral',
-			'disabled': (isBusy || !canReconnect) ? 'disabled' : null,
-			'title': reconnectTitle || _('Disconnect this Wi-Fi device so it reconnects'),
-			'click': function() { self.handleReconnect(dev); }
-		}, _('Reconnect'));
-
 		var editBtn = E('button', {
 			'type': 'button',
 			'class': 'cbi-button cbi-button-action',
@@ -861,14 +986,35 @@ return view.extend({
 			'click': function() { self.openEditModal(dev); }
 		}, _('Edit'));
 
+		var actionButtons = [editBtn, blockBtn];
+		if (tab === 'online') {
+			var canReconnect = dev.online && isWifiConn(dev.conn);
+			var reconnectTitle = canReconnect
+				? _('Disconnect this Wi-Fi device so it reconnects')
+				: _('Only available for online Wi-Fi devices');
+
+			actionButtons.push(E('button', {
+				'type': 'button',
+				'class': 'cbi-button cbi-button-neutral',
+				'disabled': (isBusy || !canReconnect) ? 'disabled' : null,
+				'title': reconnectTitle,
+				'click': function() { self.handleReconnect(dev); }
+			}, _('Reconnect')));
+		}
+
 		var actionsCell = E('td', { 'class': 'td right nowrap cbi-section-actions', 'data-title': _('Actions') }, [
-			E('div', { 'class': 'cm-actions' }, [editBtn, blockBtn, reconnectBtn])
+			E('div', { 'class': 'cm-actions' }, actionButtons)
 		]);
 
 		var cells = [nameCell];
 		if (showNet)
 			cells.push(E('td', { 'class': 'td nowrap', 'data-title': _('Network') }, dev.network || '-'));
-		cells.push(connCell, ipCell, macCell, dlCell, ulCell, statusCell, actionsCell);
+		if (connCell)
+			cells.push(connCell);
+		cells.push(ipCell, macCell);
+		if (dlCell && ulCell)
+			cells.push(dlCell, ulCell);
+		cells.push(statusCell, actionsCell);
 
 		return E('tr', { 'class': rowClasses.join(' ') }, cells);
 	},
@@ -877,31 +1023,46 @@ return view.extend({
 		var self = this;
 		var targetBlocked = !dev.blocked;
 
-		if (targetBlocked && this.selfMac === null) {
-			ui.showModal(_('Confirm Block'), [
-				E('p', {}, _('Unable to identify your current device. Please confirm this is not the device you are currently using before blocking.')),
-				E('p', { 'class': 'cm-mono' }, util.displayName(dev) + ' (' + String(dev.mac).toUpperCase() + (dev.ip ? ' / ' + dev.ip : '') + ')'),
-				E('div', { 'class': 'right' }, [
-					E('button', {
-						'type': 'button',
-						'class': 'cbi-button cbi-button-neutral',
-						'click': ui.hideModal
-					}, _('Cancel')),
-					' ',
-					E('button', {
-						'type': 'button',
-						'class': 'cbi-button cbi-button-negative',
-						'click': function() {
-							ui.hideModal();
-							self.executeToggleBlock(dev, true);
-						}
-					}, _('Block'))
-				])
-			]);
+		if (targetBlocked) {
+			var metaParts = [String(dev.mac || '').toUpperCase()];
+			if (dev.ip)
+				metaParts.push(dev.ip);
+
+			var modalBody = [
+				E('div', { 'class': 'cm-confirm-box' }, [
+					E('div', { 'class': 'cm-confirm-name' }, util.displayName(dev)),
+					E('div', { 'class': 'cm-confirm-meta cm-mono' }, metaParts.join(' · '))
+				]),
+				E('p', { 'class': 'cm-confirm-desc' },
+					_('Block this device? Its Wi-Fi will be disconnected and all internet and router access will be blocked. You can unblock it anytime from the Blocked tab.'))
+			];
+
+			if (this.selfMac === null) {
+				modalBody.push(E('div', { 'class': 'cm-confirm-warn' },
+					_('Unable to identify your current device. Please confirm this is not the device you are currently using before blocking.')));
+			}
+
+			modalBody.push(E('div', { 'class': 'right cm-modal-actions' }, [
+				E('button', {
+					'type': 'button',
+					'class': 'cbi-button cbi-button-neutral',
+					'click': ui.hideModal
+				}, _('Cancel')),
+				E('button', {
+					'type': 'button',
+					'class': 'cbi-button cbi-button-negative',
+					'click': function() {
+						ui.hideModal();
+						self.executeToggleBlock(dev, true);
+					}
+				}, _('Confirm'))
+			]));
+
+			ui.showModal(_('Confirm Block'), modalBody);
 			return;
 		}
 
-		this.executeToggleBlock(dev, targetBlocked);
+		this.executeToggleBlock(dev, false);
 	},
 
 	executeToggleBlock: function(dev, blocked) {
@@ -911,21 +1072,21 @@ return view.extend({
 
 		return callSetBlock(dev.mac, blocked, this.selfMac || '').then(unwrapRpc).then(function(res) {
 			if (!res.ok) {
-				self.showNotice('error', util.errorText(res.code, res.detail));
+				self.showToast('error', util.errorText(res.code, res.detail));
 				return;
 			}
 
 			if (res.warnings && res.warnings.length > 0) {
 				self.showWarningsNotice(res.warnings);
 			} else {
-				self.showNotice('notice', blocked
+				self.showToast('success', blocked
 					? fmt(_('Blocked %s'), util.displayName(dev))
 					: fmt(_('Unblocked %s'), util.displayName(dev)));
 			}
 
 			return self.pollDevices();
 		}).catch(function(err) {
-			self.showNotice('error', util.errorText('E_INTERNAL', rpcErrorDetail(err)));
+			self.showToast('error', util.errorText('E_INTERNAL', rpcErrorDetail(err)));
 		}).finally(function() {
 			delete self.busyMacs[dev.mac];
 			self.renderTable();
@@ -939,14 +1100,14 @@ return view.extend({
 
 		return callReconnect(dev.mac).then(unwrapRpc).then(function(res) {
 			if (!res.ok) {
-				self.showNotice('error', util.errorText(res.code, res.detail));
+				self.showToast('error', util.errorText(res.code, res.detail));
 				return;
 			}
 
-			self.showNotice('notice', fmt(_('Reconnect requested for %s'), util.displayName(dev)));
+			self.showToast('success', fmt(_('Reconnect requested for %s'), util.displayName(dev)));
 			return self.pollDevices();
 		}).catch(function(err) {
-			self.showNotice('error', util.errorText('E_INTERNAL', rpcErrorDetail(err)));
+			self.showToast('error', util.errorText('E_INTERNAL', rpcErrorDetail(err)));
 		}).finally(function() {
 			delete self.busyMacs[dev.mac];
 			self.renderTable();
@@ -1296,11 +1457,15 @@ return view.extend({
 							return util.errorText(w.code, w.detail);
 						}).join(' · ');
 					}
-					self.showNotice(collectedWarnings.length > 0 ? 'warning' : 'notice', msg, extra);
+					if (extra.length > 0) {
+						self.showNotice(collectedWarnings.length > 0 ? 'warning' : 'notice', msg, extra);
+					} else {
+						self.showToast(collectedWarnings.length > 0 ? 'warning' : 'success', msg, 4000);
+					}
 				} else if (collectedWarnings.length > 0) {
 					self.showWarningsNotice(collectedWarnings);
 				} else {
-					self.showNotice('notice', fmt(_('Saved settings for %s'), util.displayName(dev)));
+					self.showToast('success', fmt(_('Saved settings for %s'), util.displayName(dev)));
 				}
 
 				return self.pollDevices();
@@ -1312,7 +1477,7 @@ return view.extend({
 					ui.showModal(_('IP Address In Use'), [
 						E('p', {}, util.errorText('W_IP_IN_USE')),
 						E('p', {}, _('Assign this IP address anyway?')),
-						E('div', { 'class': 'right' }, [
+						E('div', { 'class': 'right cm-modal-actions' }, [
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-neutral',
@@ -1320,7 +1485,6 @@ return view.extend({
 									self.openEditModal(dev, state);
 								}
 							}, _('Cancel')),
-							' ',
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-apply',
@@ -1338,7 +1502,7 @@ return view.extend({
 				if (err && err.needConfirmForeign) {
 					ui.showModal(_('Delete Static Lease'), [
 						E('p', {}, util.errorText('E_STATIC_FOREIGN')),
-						E('div', { 'class': 'right' }, [
+						E('div', { 'class': 'right cm-modal-actions' }, [
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-neutral',
@@ -1346,7 +1510,6 @@ return view.extend({
 									self.openEditModal(dev, state);
 								}
 							}, _('Cancel')),
-							' ',
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-negative',
@@ -1444,9 +1607,8 @@ return view.extend({
 					clearExistingLimitBtn || ''
 				])
 			]),
-			E('div', { 'class': 'right', 'style': 'margin-top: 12px;' }, [
+			E('div', { 'class': 'right cm-modal-actions' }, [
 				cancelBtn,
-				' ',
 				saveBtn
 			])
 		];
@@ -1505,7 +1667,7 @@ return view.extend({
 				var msg = removeStatic
 					? fmt(_('All rules cleared. Removed %d static leases created by Client Manager.'), removed)
 					: _('All rules cleared. Device remarks were kept.');
-				self.showNotice('notice', msg);
+				self.showToast('success', msg, 3500);
 
 				return Promise.all([self.refreshStatus(), self.pollDevices()]);
 			}).catch(function(err) {
@@ -1526,9 +1688,8 @@ return view.extend({
 					_('Also delete static DHCP leases created by Client Manager')
 				])
 			]),
-			E('div', { 'class': 'right', 'style': 'margin-top: 12px;' }, [
+			E('div', { 'class': 'right cm-modal-actions' }, [
 				cancelBtn,
-				' ',
 				confirmBtn
 			])
 		]);
@@ -1540,6 +1701,8 @@ return view.extend({
 		this.statusAlertsEl = E('div', { 'class': 'cm-status-alerts' });
 		this.pollBannerEl = E('div', { 'class': 'cm-poll-banner' });
 		this.noticeEl = E('div', { 'class': 'cm-notice-banner' });
+		this.toastContainerEl = E('div', { 'class': 'cm-toast-container', 'role': 'status', 'aria-live': 'polite' });
+		this.tabMenuEl = E('ul', { 'class': 'cbi-tabmenu cm-tabmenu' });
 		this.summaryEl = E('span', { 'class': 'cm-summary' });
 		this.tableEl = E('table', { 'class': 'table cbi-section-table cm-table' });
 
@@ -1573,30 +1736,60 @@ return view.extend({
 		}, _('Clear all rules'));
 
 		var styleEl = E('style', {}, [
-			'.cm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; }',
-			'.cm-toolbar-left, .cm-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }',
-			'.cm-summary { font-weight: 600; margin-right: 4px; }',
+			'.cm-header { padding: 4px 8px 0; margin-bottom: 14px; }',
+			'.cm-header h2 { margin-top: 0; }',
+			'.cm-header .cbi-map-descr { margin-bottom: 0; opacity: 0.85; line-height: 1.5; }',
+			'.cbi-map .cbi-section.cm-section { padding: 18px 24px 22px !important; box-sizing: border-box; }',
+			'.cm-tabmenu { margin: 0 0 16px 0 !important; padding: 0; }',
+			'.cm-tabmenu > li > a { display: inline-flex; align-items: center; gap: 6px; }',
+			'.cm-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; font-size: 0.78em; font-weight: 600; line-height: 1; background: rgba(128, 128, 128, 0.16); color: inherit; }',
+			'.cm-tab-count-blocked { background: rgba(220, 38, 38, 0.14); color: #dc2626; }',
+			'.cm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin: 0 0 16px 0; border-radius: 8px; background: rgba(128, 128, 128, 0.06); }',
+			'.cm-toolbar-left, .cm-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }',
+			'.cm-summary { font-weight: 600; margin-right: 6px; white-space: nowrap; }',
 			'.cm-search { min-width: 210px; }',
 			'.cm-interval { width: auto; }',
-			'.cm-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }',
+			'.cm-table-wrap { width: 100%; overflow-x: auto; }',
+			'.cm-table { width: 100%; margin: 0; }',
+			'.cm-table .th, .cm-table .td { padding: 11px 14px; vertical-align: middle; }',
+			'.cm-table .cbi-section-table-row:hover { background: rgba(128, 128, 128, 0.04); }',
+			'.cm-empty-cell { padding: 36px 16px !important; opacity: 0.7; }',
+			'.cm-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px 0; padding: 12px 16px; border-radius: 8px; }',
+			'.cm-inline-notice.alert-message.notice { background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }',
 			'.cm-banner-text { flex: 1 1 auto; }',
 			'.cm-banner-action, .cm-banner-close { flex: 0 0 auto; }',
 			'.cm-sortable { cursor: pointer; user-select: none; }',
-			'.cm-row-offline { opacity: 0.55; }',
+			'.cm-row-offline { opacity: 0.65; }',
 			'.cm-mono { font-family: monospace; }',
 			'.cm-signal { font-size: 0.85em; opacity: 0.75; }',
 			'.cm-muted { opacity: 0.6; }',
 			'.cm-icon-btn { background: none; border: none; cursor: pointer; padding: 0 4px; color: inherit; opacity: 0.75; }',
 			'.cm-icon-btn:hover { opacity: 1; }',
-			'.cm-badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 0.85em; margin: 1px 4px 1px 0; border: 1px solid currentColor; }',
+			'.cm-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; margin: 1px 4px 1px 0; border: 1px solid currentColor; }',
 			'.cm-badge-self { color: #2b6cb0; }',
 			'.cm-badge-blocked { color: #c53030; font-weight: 600; }',
 			'.cm-badge-limit { color: #b7791f; }',
-			'.cm-actions { display: inline-flex; flex-wrap: nowrap; gap: 4px; }',
+			'.cm-actions { display: inline-flex; flex-wrap: nowrap; gap: 6px; }',
 			'.cm-field-error { color: #c53030; font-size: 0.9em; margin-top: 4px; }',
 			'.cm-field-warn { color: #b7791f; font-size: 0.9em; margin-top: 4px; }',
 			'.cm-field-hint { opacity: 0.75; font-size: 0.9em; margin-top: 4px; }',
-			'.cm-check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }'
+			'.cm-check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }',
+			'.cm-confirm-box { padding: 12px 14px; border-radius: 8px; background: rgba(128, 128, 128, 0.08); border: 1px solid rgba(128, 128, 128, 0.18); margin-bottom: 12px; }',
+			'.cm-confirm-name { font-weight: 600; font-size: 1.05em; margin-bottom: 4px; }',
+			'.cm-confirm-meta { font-size: 0.9em; opacity: 0.8; }',
+			'.cm-confirm-desc { margin: 0 0 12px 0; line-height: 1.55; }',
+			'.cm-confirm-warn { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; background: rgba(217, 119, 6, 0.12); border: 1px solid rgba(217, 119, 6, 0.35); color: #b45309; font-size: 0.92em; line-height: 1.45; }',
+			'.cm-modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 16px; }',
+			'.cm-toast-container { position: fixed; top: 24px; right: 24px; z-index: 10050; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; max-width: calc(100vw - 32px); }',
+			'.cm-toast { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 16px; min-width: 220px; max-width: 420px; border-radius: 10px; background: #1e293b; color: #f8fafc; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.95em; line-height: 1.4; opacity: 0; transform: translateY(-8px); transition: opacity 0.22s ease, transform 0.22s ease; }',
+			'.cm-toast.cm-toast-show { opacity: 1; transform: translateY(0); }',
+			'.cm-toast-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; font-size: 0.85em; font-weight: 700; }',
+			'.cm-toast-success .cm-toast-icon { background: #10b981; color: #ffffff; }',
+			'.cm-toast-warning .cm-toast-icon { background: #f59e0b; color: #ffffff; }',
+			'.cm-toast-error .cm-toast-icon { background: #ef4444; color: #ffffff; }',
+			'.cm-toast-info .cm-toast-icon { background: #3b82f6; color: #ffffff; }',
+			'.cm-toast-text { flex: 1 1 auto; word-break: break-word; }',
+			'@media (max-width: 768px) { .cm-header { padding: 4px 2px 0; } .cbi-map .cbi-section.cm-section { padding: 12px 14px 16px !important; } .cm-toolbar { padding: 10px 12px; } .cm-toast-container { top: 14px; right: 14px; left: 14px; align-items: stretch; } .cm-toast { max-width: none; } }'
 		].join('\n'));
 
 		this.renderStatusAlerts();
@@ -1608,13 +1801,17 @@ return view.extend({
 
 		return E('div', { 'class': 'cbi-map' }, [
 			styleEl,
-			E('h2', {}, _('Client Manager')),
-			E('div', { 'class': 'cbi-map-descr' },
-				_('View connected LAN devices, set custom remarks and static IPv4 leases, block access, or limit internet speeds.')),
+			this.toastContainerEl,
+			E('div', { 'class': 'cm-header' }, [
+				E('h2', {}, _('Client Manager')),
+				E('div', { 'class': 'cbi-map-descr' },
+					_('View connected LAN devices, set custom remarks and static IPv4 leases, block access, or limit internet speeds.'))
+			]),
 			this.statusAlertsEl,
 			this.pollBannerEl,
 			this.noticeEl,
-			E('div', { 'class': 'cbi-section' }, [
+			E('div', { 'class': 'cbi-section cm-section' }, [
+				this.tabMenuEl,
 				E('div', { 'class': 'cm-toolbar' }, [
 					E('div', { 'class': 'cm-toolbar-left' }, [
 						this.summaryEl,
@@ -1626,7 +1823,7 @@ return view.extend({
 						clearAllBtn
 					])
 				]),
-				this.tableEl
+				E('div', { 'class': 'cm-table-wrap' }, [this.tableEl])
 			])
 		]);
 	}

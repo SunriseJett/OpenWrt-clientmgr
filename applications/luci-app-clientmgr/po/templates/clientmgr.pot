@@ -35,6 +35,10 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Block this device? Its Wi-Fi will be disconnected and all internet and router access will be blocked. You can unblock it anytime from the Blocked tab."
+msgstr ""
+
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:811
 msgid "Blocked"
 msgstr ""
@@ -81,6 +85,10 @@ msgstr ""
 msgid "Client Manager"
 msgstr ""
 
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Confirm"
+msgstr ""
+
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:881
 msgid "Confirm Block"
 msgstr ""
@@ -96,10 +104,6 @@ msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1339
 msgid "Delete Static Lease"
-msgstr ""
-
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:845
-msgid "Device is offline"
 msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:853
@@ -211,12 +215,28 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
-msgid "No devices found."
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No blocked devices."
 msgstr ""
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
-msgid "No matching devices found."
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching blocked devices found."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching offline devices found."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching online devices found."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No offline devices."
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No online devices."
 msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:771
@@ -227,8 +247,12 @@ msgstr ""
 msgid "One or more Wi-Fi networks use an allow-list MAC filter; Wi-Fi blocking may conflict with it"
 msgstr ""
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:671
-msgid "Online: %d · Blocked: %d"
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Online"
+msgstr ""
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Online: %d · Offline: %d · Blocked: %d"
 msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847

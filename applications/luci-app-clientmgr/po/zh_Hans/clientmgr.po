@@ -44,6 +44,10 @@ msgstr "确定仍要分配此 IP 地址吗？"
 msgid "Block"
 msgstr "拉黑"
 
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Block this device? Its Wi-Fi will be disconnected and all internet and router access will be blocked. You can unblock it anytime from the Blocked tab."
+msgstr "确定要拉黑该设备吗？拉黑后将断开其 Wi-Fi 并阻断上网与路由器访问，可随时在“已拉黑”标签页中解除。"
+
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:811
 msgid "Blocked"
 msgstr "已拉黑"
@@ -90,6 +94,10 @@ msgstr "清除已设限速"
 msgid "Client Manager"
 msgstr "客户端管理"
 
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Confirm"
+msgstr "确定"
+
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:881
 msgid "Confirm Block"
 msgstr "确认拉黑"
@@ -106,10 +114,6 @@ msgstr "删除"
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:1339
 msgid "Delete Static Lease"
 msgstr "删除静态租约"
-
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:845
-msgid "Device is offline"
-msgstr "设备已离线"
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:853
 msgid "Disconnect this Wi-Fi device so it reconnects"
@@ -220,13 +224,29 @@ msgstr "名称"
 msgid "Network"
 msgstr "网络"
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
-msgid "No devices found."
-msgstr "暂无设备。"
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No blocked devices."
+msgstr "当前没有已拉黑的设备。"
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:727
-msgid "No matching devices found."
-msgstr "未找到匹配的设备。"
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching blocked devices found."
+msgstr "未找到匹配的已拉黑设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching offline devices found."
+msgstr "未找到匹配的离线设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No matching online devices found."
+msgstr "未找到匹配的在线设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No offline devices."
+msgstr "当前没有离线设备。"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "No online devices."
+msgstr "当前没有在线设备。"
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:771
 msgid "Offline"
@@ -236,9 +256,13 @@ msgstr "离线"
 msgid "One or more Wi-Fi networks use an allow-list MAC filter; Wi-Fi blocking may conflict with it"
 msgstr "检测到部分 Wi-Fi 使用了“仅允许列表”MAC 过滤，Wi-Fi 拉黑可能与其冲突"
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:671
-msgid "Online: %d · Blocked: %d"
-msgstr "在线 %d 台 · 已拉黑 %d 台"
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Online"
+msgstr "在线"
+
+#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
+msgid "Online: %d · Offline: %d · Blocked: %d"
+msgstr "在线 %d 台 · 离线 %d 台 · 已拉黑 %d 台"
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847
 msgid "Only available for online Wi-Fi devices"

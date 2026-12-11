@@ -1,6 +1,6 @@
 # Cudy TR3000 真机测试清单（OpenWrt 25.12.6 + OpenClash）
 
-适用版本：`luci-app-clientmgr` `0.1.1-r1`  
+适用版本：`luci-app-clientmgr` `0.1.2-r1`  
 测试设备：Cudy TR3000（主路由模式，原生 OpenWrt 25.12.6，同时运行 OpenClash）  
 测试方式：由作者在真机按顺序逐项操作；每项请核对"预期"并把"需要贴回的输出"复制反馈，便于快速定位问题。
 
