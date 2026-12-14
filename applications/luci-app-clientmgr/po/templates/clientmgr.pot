@@ -110,11 +110,6 @@ msgstr ""
 msgid "Disconnect this Wi-Fi device so it reconnects"
 msgstr ""
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:455
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:481
-msgid "Dismiss"
-msgstr ""
-
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:709
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:800
 msgid "Download"
@@ -249,10 +244,6 @@ msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
 msgid "Online"
-msgstr ""
-
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
-msgid "Online: %d · Offline: %d · Blocked: %d"
 msgstr ""
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847

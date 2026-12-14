@@ -119,11 +119,6 @@ msgstr "删除静态租约"
 msgid "Disconnect this Wi-Fi device so it reconnects"
 msgstr "断开该 Wi-Fi 设备连接以促使其重连"
 
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:455
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:481
-msgid "Dismiss"
-msgstr "关闭"
-
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:709
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:800
 msgid "Download"
@@ -259,10 +254,6 @@ msgstr "检测到部分 Wi-Fi 使用了“仅允许列表”MAC 过滤，Wi-Fi �
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
 msgid "Online"
 msgstr "在线"
-
-#: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js
-msgid "Online: %d · Offline: %d · Blocked: %d"
-msgstr "在线 %d 台 · 离线 %d 台 · 已拉黑 %d 台"
 
 #: applications/luci-app-clientmgr/htdocs/luci-static/resources/view/clientmgr/overview.js:847
 msgid "Only available for online Wi-Fi devices"

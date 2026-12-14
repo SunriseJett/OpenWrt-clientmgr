@@ -9,6 +9,7 @@
 
 var STORAGE_INTERVAL_KEY = 'clientmgr.interval';
 var VALID_INTERVALS = [1, 2, 5, 0];
+var SUCCESS_CLS = 'success';
 
 var callStatus = rpc.declare({
 	object: 'luci.clientmgr',
@@ -228,14 +229,11 @@ return view.extend({
 		this.selfMac = null;
 
 		this.searchQuery = '';
-		this.activeTab = 'online';
 		this.sortKey = 'default';
 		this.sortAsc = true;
 		this.refreshInterval = readSavedInterval();
 		this.pollFailing = false;
-		this.pollBannerVisible = false;
-		this.pollBannerDismissed = false;
-		this.pollBannerMessage = '';
+		this.pollMsgEl = null;
 		this.pollInFlight = false;
 		this.busyMacs = Object.create(null);
 
@@ -405,85 +403,42 @@ return view.extend({
 		}
 
 		dom.content(this.statusAlertsEl, items.map(function(text) {
-			return E('div', { 'class': 'alert-message warning cm-banner' }, [
-				E('span', {}, text)
-			]);
+			return E('div', { 'class': 'alert-message warning' }, text);
 		}));
 	},
 
 	showPollError: function(message) {
-		this.pollBannerMessage = message;
-
-		if (this.pollFailing) {
-			if (this.pollBannerVisible && !this.pollBannerDismissed)
-				this.renderPollBanner();
+		if (this.pollMsgEl && this.pollMsgEl.isConnected) {
+			this.pollMsgEl.textContent = message;
 			return;
 		}
+		if (this.pollFailing)
+			return;
 
 		this.pollFailing = true;
-		this.pollBannerDismissed = false;
-		this.pollBannerVisible = true;
-		this.renderPollBanner();
+		this.pollMsgEl = E('p', {}, message);
+		ui.addNotification(null, this.pollMsgEl, 'error');
 	},
 
 	markPollSuccess: function() {
 		this.pollFailing = false;
-		this.pollBannerDismissed = false;
-	},
-
-	dismissPollBanner: function() {
-		this.pollBannerVisible = false;
-		this.pollBannerDismissed = true;
-		this.renderPollBanner();
-	},
-
-	renderPollBanner: function() {
-		if (!this.pollBannerEl)
-			return;
-
-		if (!this.pollBannerVisible || !this.pollBannerMessage) {
-			dom.content(this.pollBannerEl, []);
-			return;
+		if (this.pollMsgEl && this.pollMsgEl.isConnected) {
+			var alertEl = this.pollMsgEl.closest('.alert-message');
+			if (alertEl && alertEl.parentNode)
+				alertEl.parentNode.removeChild(alertEl);
 		}
-
-		dom.content(this.pollBannerEl, [
-			E('div', { 'class': 'alert-message error cm-banner cm-banner-dismissible' }, [
-				E('span', { 'class': 'cm-banner-text' }, this.pollBannerMessage),
-				E('button', {
-					'type': 'button',
-					'class': 'cbi-button cbi-button-neutral cm-banner-close',
-					'click': L.bind(this.dismissPollBanner, this)
-				}, _('Dismiss'))
-			])
-		]);
+		this.pollMsgEl = null;
 	},
 
 	showNotice: function(level, text, extraNodes) {
-		if (!this.noticeEl)
-			return;
+		var cls = level === 'error' ? 'error'
+			: (level === 'warning' ? 'warning' : 'info');
+		var body = [E('p', {}, text)];
 
-		var self = this;
-		var cls = level === 'error' ? 'error' : (level === 'warning' ? 'warning' : 'notice');
-		var children = [
-			E('span', { 'class': 'cm-banner-text' }, text)
-		];
+		if (Array.isArray(extraNodes) && extraNodes.length > 0)
+			body.push(E('div', {}, extraNodes));
 
-		if (Array.isArray(extraNodes)) {
-			for (var i = 0; i < extraNodes.length; i++)
-				children.push(extraNodes[i]);
-		}
-
-		children.push(E('button', {
-			'type': 'button',
-			'class': 'cbi-button cbi-button-neutral cm-banner-close',
-			'click': function() {
-				dom.content(self.noticeEl, []);
-			}
-		}, _('Dismiss')));
-
-		dom.content(this.noticeEl, [
-			E('div', { 'class': 'alert-message ' + cls + ' cm-banner cm-banner-dismissible cm-inline-notice' }, children)
-		]);
+		ui.addNotification(null, body, cls);
 	},
 
 	showWarningsNotice: function(warnings) {
@@ -497,49 +452,16 @@ return view.extend({
 	},
 
 	showToast: function(level, text, durationMs) {
-		if (!this.toastContainerEl)
-			return;
-
-		var cls = level === 'error' ? 'cm-toast-error'
-			: (level === 'warning' ? 'cm-toast-warning'
-				: (level === 'info' ? 'cm-toast-info' : 'cm-toast-success'));
-		var icon = level === 'error' ? '✕'
-			: (level === 'warning' ? '!'
-				: (level === 'info' ? 'i' : '✓'));
+		var cls = level === 'error' ? 'error'
+			: (level === 'warning' ? 'warning' : SUCCESS_CLS);
 		var timeout = (typeof durationMs === 'number' && durationMs > 0)
 			? durationMs
 			: ((level === 'error' || level === 'warning') ? 4500 : 2800);
 
-		var toastEl = E('div', { 'class': 'cm-toast ' + cls }, [
-			E('span', { 'class': 'cm-toast-icon', 'aria-hidden': 'true' }, icon),
-			E('span', { 'class': 'cm-toast-text' }, text)
-		]);
-
-		var removed = false;
-		var timer = null;
-		function dismiss() {
-			if (removed)
-				return;
-			removed = true;
-			if (timer)
-				clearTimeout(timer);
-			toastEl.classList.remove('cm-toast-show');
-			setTimeout(function() {
-				if (toastEl.parentNode)
-					toastEl.parentNode.removeChild(toastEl);
-			}, 260);
-		}
-
-		toastEl.addEventListener('click', dismiss);
-		this.toastContainerEl.appendChild(toastEl);
-		if (typeof window.requestAnimationFrame === 'function') {
-			window.requestAnimationFrame(function() {
-				toastEl.classList.add('cm-toast-show');
-			});
-		} else {
-			toastEl.classList.add('cm-toast-show');
-		}
-		timer = setTimeout(dismiss, timeout);
+		if (typeof ui.addTimeLimitedNotification === 'function')
+			ui.addTimeLimitedNotification(null, E('p', {}, text), timeout, cls);
+		else
+			ui.addNotification(null, E('p', {}, text), cls);
 	},
 
 	refreshStatus: function() {
@@ -569,7 +491,7 @@ return view.extend({
 
 			self.markPollSuccess();
 			self.ingestDevices(res.data);
-			self.renderSummary();
+			self.updateTabTitles();
 			self.renderTable();
 		}).catch(function(err) {
 			self.showPollError(util.errorText('E_INTERNAL', rpcErrorDetail(err)));
@@ -629,57 +551,43 @@ return view.extend({
 		return counts;
 	},
 
-	switchTab: function(tab) {
-		if (tab !== 'online' && tab !== 'offline' && tab !== 'blocked')
-			tab = 'online';
-		if (this.activeTab === tab)
+	updateTabTitles: function() {
+		if (!this.sectionEl)
 			return;
 
-		this.activeTab = tab;
-		this.renderTabs();
-		this.renderTable();
-	},
-
-	renderTabs: function() {
-		if (!this.tabMenuEl)
-			return;
-
-		var self = this;
 		var counts = this.partitionCounts();
-		var tabs = [
-			{ id: 'online', label: _('Online'), count: counts.online },
-			{ id: 'offline', label: _('Offline'), count: counts.offline },
-			{ id: 'blocked', label: _('Blocked'), count: counts.blocked }
-		];
+		var meta = {
+			online: { label: _('Online'), count: counts.online },
+			offline: { label: _('Offline'), count: counts.offline },
+			blocked: { label: _('Blocked'), count: counts.blocked }
+		};
 
-		dom.content(this.tabMenuEl, tabs.map(function(t) {
-			var isActive = self.activeTab === t.id;
-			var countCls = 'cm-tab-count' + (t.id === 'blocked' && t.count > 0 ? ' cm-tab-count-blocked' : '');
-			return E('li', {
-				'class': isActive ? 'cbi-tab' : 'cbi-tab-disabled'
-			}, [
-				E('a', {
-					'href': '#',
-					'click': function(ev) {
-						ev.preventDefault();
-						self.switchTab(t.id);
-					}
-				}, [
-					document.createTextNode(t.label),
-					E('span', { 'class': countCls }, String(t.count))
-				])
-			]);
-		}));
+		var items = this.sectionEl.querySelectorAll('.cbi-tabmenu > li[data-tab]');
+		for (var i = 0; i < items.length; i++) {
+			var li = items[i];
+			var id = li.getAttribute('data-tab');
+			var info = meta[id];
+			if (!info)
+				continue;
+
+			var title = info.label + ' (' + info.count + ')';
+			if (li.firstElementChild)
+				li.firstElementChild.textContent = title;
+
+			var pane = this.sectionEl.querySelector('.cm-tabgroup > div[data-tab="' + id + '"]');
+			if (pane)
+				pane.setAttribute('data-tab-title', title);
+		}
 	},
 
-	filteredAndSortedDevices: function() {
-		var tab = this.activeTab || 'online';
+	filteredAndSortedDevices: function(tab) {
+		var t = tab || 'online';
 		var q = this.searchQuery;
 		var list = this.devices.filter(function(d) {
-			if (tab === 'blocked') {
+			if (t === 'blocked') {
 				if (!d.blocked)
 					return false;
-			} else if (tab === 'offline') {
+			} else if (t === 'offline') {
 				if (d.blocked || d.online)
 					return false;
 			} else {
@@ -711,7 +619,7 @@ return view.extend({
 
 		var self = this;
 		var key = this.sortKey;
-		if (tab !== 'online' && (key === 'dl' || key === 'ul'))
+		if (t !== 'online' && (key === 'dl' || key === 'ul'))
 			key = 'default';
 		var dir = this.sortAsc ? 1 : -1;
 
@@ -773,17 +681,6 @@ return view.extend({
 		return list;
 	},
 
-	renderSummary: function() {
-		this.renderTabs();
-
-		if (!this.summaryEl)
-			return;
-
-		var counts = this.partitionCounts();
-		dom.content(this.summaryEl, fmt(_('Online: %d · Offline: %d · Blocked: %d'),
-			counts.online, counts.offline, counts.blocked));
-	},
-
 	sortIndicator: function(key) {
 		if (this.sortKey !== key)
 			return '';
@@ -791,13 +688,19 @@ return view.extend({
 	},
 
 	renderTable: function() {
-		if (!this.tableEl)
+		this.renderTableFor('online');
+		this.renderTableFor('offline');
+		this.renderTableFor('blocked');
+	},
+
+	renderTableFor: function(tab) {
+		var tableEl = this.tables && this.tables[tab];
+		if (!tableEl)
 			return;
 
 		var self = this;
-		var tab = this.activeTab || 'online';
 		var showNet = this.showMultiNetworkColumn();
-		var rows = this.filteredAndSortedDevices();
+		var rows = this.filteredAndSortedDevices(tab);
 
 		var headerCells = [
 			E('th', {
@@ -837,7 +740,7 @@ return view.extend({
 
 		headerCells.push(
 			E('th', { 'class': 'th' }, _('Status')),
-			E('th', { 'class': 'th right' }, _('Actions'))
+			E('th', { 'class': 'th cbi-section-actions' }, _('Actions'))
 		);
 
 		var tableRows = [
@@ -855,33 +758,29 @@ return view.extend({
 
 			tableRows.push(E('tr', { 'class': 'tr placeholder' }, [
 				E('td', {
-					'class': 'td center cm-empty-cell',
+					'class': 'td',
 					'colspan': String(headerCells.length)
-				}, emptyText)
+				}, E('em', {}, emptyText))
 			]));
-			dom.content(this.tableEl, tableRows);
+			dom.content(tableEl, tableRows);
 			return;
 		}
 
 		for (var i = 0; i < rows.length; i++) {
-			tableRows.push(this.renderDeviceRow(rows[i], showNet, tab));
+			tableRows.push(this.renderDeviceRow(rows[i], showNet, tab, i));
 		}
 
-		dom.content(this.tableEl, tableRows);
+		dom.content(tableEl, tableRows);
 	},
 
-	renderDeviceRow: function(dev, showNet, tab) {
+	renderDeviceRow: function(dev, showNet, tab, index) {
 		var self = this;
 		var isSelf = !!(this.selfMac && dev.mac === this.selfMac);
 		var isRouter = !!dev.is_router;
 		var isBusy = !!this.busyMacs[dev.mac];
 		var r = this.rates[dev.mac] || { dl: null, ul: null };
 
-		var rowClasses = ['tr', 'cbi-section-table-row'];
-		if (!dev.online)
-			rowClasses.push('cm-row-offline');
-		if (dev.blocked)
-			rowClasses.push('cm-row-blocked');
+		var rowClass = 'tr cbi-rowstyle-' + (index % 2 + 1);
 
 		// Name cell
 		var nameTitle = '';
@@ -889,15 +788,7 @@ return view.extend({
 			nameTitle = fmt(_('Hostname: %s'), dev.hostname);
 
 		var nameCell = E('td', { 'class': 'td', 'data-title': _('Name') }, [
-			E('span', { 'class': 'cm-dev-name', 'title': nameTitle }, util.displayName(dev)),
-			' ',
-			E('button', {
-				'type': 'button',
-				'class': 'cm-icon-btn',
-				'title': _('Edit'),
-				'aria-label': _('Edit'),
-				'click': function() { self.openEditModal(dev); }
-			}, '✎')
+			E('span', { 'title': nameTitle || null }, util.displayName(dev))
 		]);
 
 		// Connection cell (online tab)
@@ -905,31 +796,27 @@ return view.extend({
 		if (tab === 'online') {
 			var connText = dev.online ? util.connLabel(dev.conn) : _('Offline');
 			var connTitle = '';
-			if (dev.online && typeof dev.signal === 'number')
+			if (dev.online && typeof dev.signal === 'number') {
 				connTitle = fmt(_('Signal: %d dBm'), dev.signal);
+				connText += ' (' + dev.signal + ' dBm)';
+			}
 
-			connCell = E('td', { 'class': 'td nowrap', 'data-title': _('Connection'), 'title': connTitle }, [
-				E('span', {}, connText),
-				(dev.online && typeof dev.signal === 'number')
-					? E('span', { 'class': 'cm-signal' }, ' (' + dev.signal + ' dBm)')
-					: ''
-			]);
+			connCell = E('td', { 'class': 'td nowrap', 'data-title': _('Connection'), 'title': connTitle || null }, connText);
 		}
 
 		// IP cell
 		var ipPrimary = dev.ip || (Array.isArray(dev.ip6) && dev.ip6.length > 0 ? dev.ip6[0] : '-');
-		var ipNodes = [E('span', { 'class': 'cm-mono' }, ipPrimary)];
+		var ipNodes = [ipPrimary];
 		if (dev.static) {
 			ipNodes.push(' ');
 			ipNodes.push(E('span', {
-				'class': 'cm-pin',
 				'title': dev.static.shared ? _('Static IP (shared lease)') : _('Static IP')
 			}, '📌'));
 		}
-		var ipCell = E('td', { 'class': 'td nowrap', 'data-title': _('IP Address') }, ipNodes);
+		var ipCell = E('td', { 'class': 'td nowrap cm-nowrap', 'data-title': _('IP Address') }, ipNodes);
 
 		// MAC cell
-		var macCell = E('td', { 'class': 'td nowrap cm-mono', 'data-title': _('MAC Address') },
+		var macCell = E('td', { 'class': 'td nowrap cm-nowrap', 'data-title': _('MAC Address') },
 			String(dev.mac || '').toUpperCase());
 
 		// Speed cells (online tab)
@@ -945,23 +832,30 @@ return view.extend({
 		// Status badges
 		var badges = [];
 		if (isSelf) {
-			badges.push(E('span', { 'class': 'cm-badge cm-badge-self' }, _('This device')));
+			badges.push(E('span', { 'class': 'ifacebadge' }, _('This device')));
 		}
 		if (dev.blocked) {
-			badges.push(E('span', { 'class': 'cm-badge cm-badge-blocked' }, _('Blocked')));
+			badges.push(E('span', { 'class': 'ifacebadge' }, _('Blocked')));
 		}
 		if (dev.dl_mbps !== null && dev.dl_mbps !== undefined ||
 			dev.ul_mbps !== null && dev.ul_mbps !== undefined) {
 			var dlLabel = (dev.dl_mbps !== null && dev.dl_mbps !== undefined) ? String(dev.dl_mbps) : '∞';
 			var ulLabel = (dev.ul_mbps !== null && dev.ul_mbps !== undefined) ? String(dev.ul_mbps) : '∞';
 			badges.push(E('span', {
-				'class': 'cm-badge cm-badge-limit',
+				'class': 'ifacebadge',
 				'title': _('Download / Upload limit (Mbps)')
 			}, fmt(_('Limit %s/%s'), dlLabel, ulLabel)));
 		}
 
+		var statusNodes = [];
+		for (var bi = 0; bi < badges.length; bi++) {
+			if (bi > 0)
+				statusNodes.push(' ');
+			statusNodes.push(badges[bi]);
+		}
+
 		var statusCell = E('td', { 'class': 'td', 'data-title': _('Status') },
-			badges.length > 0 ? badges : E('span', { 'class': 'cm-muted' }, '-'));
+			statusNodes.length > 0 ? statusNodes : '-');
 
 		// Action buttons
 		var blockDisabled = isBusy || (!dev.blocked && (isSelf || isRouter));
@@ -973,7 +867,7 @@ return view.extend({
 
 		var blockBtn = E('button', {
 			'type': 'button',
-			'class': 'cbi-button ' + (dev.blocked ? 'cbi-button-apply' : 'cbi-button-negative'),
+			'class': 'cbi-button ' + (dev.blocked ? 'cbi-button-positive' : 'cbi-button-negative'),
 			'disabled': blockDisabled ? 'disabled' : null,
 			'title': blockTitle || null,
 			'click': function() { self.handleToggleBlock(dev); }
@@ -981,7 +875,7 @@ return view.extend({
 
 		var editBtn = E('button', {
 			'type': 'button',
-			'class': 'cbi-button cbi-button-action',
+			'class': 'cbi-button cbi-button-edit',
 			'disabled': isBusy ? 'disabled' : null,
 			'click': function() { self.openEditModal(dev); }
 		}, _('Edit'));
@@ -1002,9 +896,8 @@ return view.extend({
 			}, _('Reconnect')));
 		}
 
-		var actionsCell = E('td', { 'class': 'td right nowrap cbi-section-actions', 'data-title': _('Actions') }, [
-			E('div', { 'class': 'cm-actions' }, actionButtons)
-		]);
+		var actionsCell = E('td', { 'class': 'td cbi-section-table-cell nowrap cbi-section-actions', 'data-title': _('Actions') },
+			E('div', {}, actionButtons));
 
 		var cells = [nameCell];
 		if (showNet)
@@ -1016,7 +909,7 @@ return view.extend({
 			cells.push(dlCell, ulCell);
 		cells.push(statusCell, actionsCell);
 
-		return E('tr', { 'class': rowClasses.join(' ') }, cells);
+		return E('tr', { 'class': rowClass }, cells);
 	},
 
 	handleToggleBlock: function(dev) {
@@ -1029,28 +922,30 @@ return view.extend({
 				metaParts.push(dev.ip);
 
 			var modalBody = [
-				E('div', { 'class': 'cm-confirm-box' }, [
-					E('div', { 'class': 'cm-confirm-name' }, util.displayName(dev)),
-					E('div', { 'class': 'cm-confirm-meta cm-mono' }, metaParts.join(' · '))
+				E('p', {}, [
+					E('strong', {}, util.displayName(dev)),
+					E('br'),
+					metaParts.join(' · ')
 				]),
-				E('p', { 'class': 'cm-confirm-desc' },
+				E('p', {},
 					_('Block this device? Its Wi-Fi will be disconnected and all internet and router access will be blocked. You can unblock it anytime from the Blocked tab.'))
 			];
 
 			if (this.selfMac === null) {
-				modalBody.push(E('div', { 'class': 'cm-confirm-warn' },
+				modalBody.push(E('div', { 'class': 'alert-message warning' },
 					_('Unable to identify your current device. Please confirm this is not the device you are currently using before blocking.')));
 			}
 
-			modalBody.push(E('div', { 'class': 'right cm-modal-actions' }, [
+			modalBody.push(E('div', { 'class': 'right' }, [
 				E('button', {
 					'type': 'button',
 					'class': 'cbi-button cbi-button-neutral',
 					'click': ui.hideModal
 				}, _('Cancel')),
+				' ',
 				E('button', {
 					'type': 'button',
-					'class': 'cbi-button cbi-button-negative',
+					'class': 'cbi-button cbi-button-negative important',
 					'click': function() {
 						ui.hideModal();
 						self.executeToggleBlock(dev, true);
@@ -1215,11 +1110,11 @@ return view.extend({
 			error: ''
 		};
 
-		var modalErrorEl = E('div', { 'class': 'cm-modal-error' });
-		var remarkErrEl = E('div', { 'class': 'cm-field-error' });
-		var ipFeedbackEl = E('div', { 'class': 'cm-field-feedback' });
-		var dlErrEl = E('div', { 'class': 'cm-field-error' });
-		var ulErrEl = E('div', { 'class': 'cm-field-error' });
+		var modalErrorEl = E('div');
+		var remarkErrEl = E('div', { 'class': 'cbi-value-description cm-field-msg cm-field-error' });
+		var ipFeedbackEl = E('div', { 'class': 'cbi-value-description cm-field-msg' });
+		var dlErrEl = E('div', { 'class': 'cbi-value-description cm-field-msg cm-field-error' });
+		var ulErrEl = E('div', { 'class': 'cbi-value-description cm-field-msg cm-field-error' });
 
 		var remarkInput = E('input', {
 			'type': 'text',
@@ -1263,7 +1158,7 @@ return view.extend({
 
 		var saveBtn = E('button', {
 			'type': 'button',
-			'class': 'cbi-button cbi-button-apply'
+			'class': 'cbi-button cbi-button-positive important'
 		}, _('Save'));
 
 		var cancelBtn = E('button', {
@@ -1281,7 +1176,7 @@ return view.extend({
 				return;
 			}
 			dom.content(modalErrorEl, [
-				E('div', { 'class': 'alert-message error cm-banner' }, state.error)
+				E('div', { 'class': 'alert-message error' }, state.error)
 			]);
 		}
 
@@ -1298,6 +1193,7 @@ return view.extend({
 
 			// Remark
 			var remarkCheck = util.checkRemark(state.remark);
+			remarkInput.classList.toggle('cbi-input-invalid', remarkCheck !== true);
 			if (remarkCheck !== true) {
 				dom.content(remarkErrEl, remarkCheck);
 				valid = false;
@@ -1307,9 +1203,11 @@ return view.extend({
 
 			// Static IP
 			if (isSharedStatic) {
+				staticIpInput.classList.remove('cbi-input-invalid');
 				dom.content(ipFeedbackEl, E('span', { 'class': 'cm-field-warn' }, util.errorText('E_STATIC_SHARED')));
 			} else if (state.staticEnabled) {
 				var ipRes = self.validateStaticIpForDevice(dev, state.staticIp);
+				staticIpInput.classList.toggle('cbi-input-invalid', !ipRes.ok);
 				if (!ipRes.ok) {
 					dom.content(ipFeedbackEl, E('span', { 'class': 'cm-field-error' }, ipRes.error));
 					valid = false;
@@ -1319,15 +1217,18 @@ return view.extend({
 					dom.content(ipFeedbackEl, '');
 				}
 			} else if (dev.static && !dev.static.owned) {
-				dom.content(ipFeedbackEl, E('span', { 'class': 'cm-field-hint' },
+				staticIpInput.classList.remove('cbi-input-invalid');
+				dom.content(ipFeedbackEl, E('span', {},
 					_('Unchecking will ask to confirm deleting this pre-existing static lease.')));
 			} else {
+				staticIpInput.classList.remove('cbi-input-invalid');
 				dom.content(ipFeedbackEl, '');
 			}
 
 			// Rate limits (only validate when shaper is available)
 			if (!shaperReason) {
 				var dlCheck = util.checkMbps(state.dl);
+				dlInput.classList.toggle('cbi-input-invalid', dlCheck !== true);
 				if (dlCheck !== true) {
 					dom.content(dlErrEl, dlCheck);
 					valid = false;
@@ -1336,6 +1237,7 @@ return view.extend({
 				}
 
 				var ulCheck = util.checkMbps(state.ul);
+				ulInput.classList.toggle('cbi-input-invalid', ulCheck !== true);
 				if (ulCheck !== true) {
 					dom.content(ulErrEl, ulCheck);
 					valid = false;
@@ -1343,6 +1245,8 @@ return view.extend({
 					dom.content(ulErrEl, '');
 				}
 			} else {
+				dlInput.classList.remove('cbi-input-invalid');
+				ulInput.classList.remove('cbi-input-invalid');
 				dom.content(dlErrEl, '');
 				dom.content(ulErrEl, '');
 			}
@@ -1447,8 +1351,13 @@ return view.extend({
 					if (dev.online && isWifiConn(dev.conn)) {
 						extra.push(E('button', {
 							'type': 'button',
-							'class': 'cbi-button cbi-button-action cm-banner-action',
-							'click': function() { self.handleReconnect(dev); }
+							'class': 'cbi-button cbi-button-action',
+							'click': function(ev) {
+								var alertEl = ev.currentTarget && ev.currentTarget.closest('.alert-message');
+								if (alertEl && alertEl.parentNode)
+									alertEl.parentNode.removeChild(alertEl);
+								self.handleReconnect(dev);
+							}
 						}, _('Reconnect now')));
 					}
 					var msg = _('Static IP saved. It will take effect after the device reconnects or its DHCP lease expires.');
@@ -1477,7 +1386,7 @@ return view.extend({
 					ui.showModal(_('IP Address In Use'), [
 						E('p', {}, util.errorText('W_IP_IN_USE')),
 						E('p', {}, _('Assign this IP address anyway?')),
-						E('div', { 'class': 'right cm-modal-actions' }, [
+						E('div', { 'class': 'right' }, [
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-neutral',
@@ -1485,9 +1394,10 @@ return view.extend({
 									self.openEditModal(dev, state);
 								}
 							}, _('Cancel')),
+							' ',
 							E('button', {
 								'type': 'button',
-								'class': 'cbi-button cbi-button-apply',
+								'class': 'cbi-button cbi-button-positive important',
 								'click': function() {
 									self.openEditModal(dev, state);
 									// Trigger retry with force=true after modal re-opens
@@ -1502,7 +1412,7 @@ return view.extend({
 				if (err && err.needConfirmForeign) {
 					ui.showModal(_('Delete Static Lease'), [
 						E('p', {}, util.errorText('E_STATIC_FOREIGN')),
-						E('div', { 'class': 'right cm-modal-actions' }, [
+						E('div', { 'class': 'right' }, [
 							E('button', {
 								'type': 'button',
 								'class': 'cbi-button cbi-button-neutral',
@@ -1510,9 +1420,10 @@ return view.extend({
 									self.openEditModal(dev, state);
 								}
 							}, _('Cancel')),
+							' ',
 							E('button', {
 								'type': 'button',
-								'class': 'cbi-button cbi-button-negative',
+								'class': 'cbi-button cbi-button-negative important',
 								'click': function() {
 									self.openEditModal(dev, state);
 									self.continueEditSave(dev, state, { deleteForeign: true, staticSaved: staticSaved });
@@ -1582,7 +1493,7 @@ return view.extend({
 			E('div', { 'class': 'cbi-value' }, [
 				E('label', { 'class': 'cbi-value-title' }, _('Static IPv4')),
 				E('div', { 'class': 'cbi-value-field' }, [
-					E('label', { 'class': 'cm-check-label' }, [
+					E('label', {}, [
 						staticCheck,
 						' ',
 						_('Assign static IPv4 address')
@@ -1607,8 +1518,9 @@ return view.extend({
 					clearExistingLimitBtn || ''
 				])
 			]),
-			E('div', { 'class': 'right cm-modal-actions' }, [
+			E('div', { 'class': 'right' }, [
 				cancelBtn,
+				' ',
 				saveBtn
 			])
 		];
@@ -1630,11 +1542,11 @@ return view.extend({
 	openClearAllModal: function() {
 		var self = this;
 		var removeStaticCheck = E('input', { 'type': 'checkbox' });
-		var errEl = E('div', { 'class': 'cm-modal-error' });
+		var errEl = E('div');
 
 		var confirmBtn = E('button', {
 			'type': 'button',
-			'class': 'cbi-button cbi-button-negative'
+			'class': 'cbi-button cbi-button-negative important'
 		}, _('Clear all rules'));
 
 		var cancelBtn = E('button', {
@@ -1651,7 +1563,7 @@ return view.extend({
 			var removeStatic = !!removeStaticCheck.checked;
 			callClearAll(removeStatic).then(unwrapRpc).then(function(res) {
 				if (!res.ok) {
-					dom.content(errEl, E('div', { 'class': 'alert-message error cm-banner' },
+					dom.content(errEl, E('div', { 'class': 'alert-message error' },
 						util.errorText(res.code, res.detail)));
 					confirmBtn.disabled = false;
 					cancelBtn.disabled = false;
@@ -1671,7 +1583,7 @@ return view.extend({
 
 				return Promise.all([self.refreshStatus(), self.pollDevices()]);
 			}).catch(function(err) {
-				dom.content(errEl, E('div', { 'class': 'alert-message error cm-banner' },
+				dom.content(errEl, E('div', { 'class': 'alert-message error' },
 					util.errorText('E_INTERNAL', rpcErrorDetail(err))));
 				confirmBtn.disabled = false;
 				cancelBtn.disabled = false;
@@ -1682,14 +1594,15 @@ return view.extend({
 			errEl,
 			E('p', {}, _('This will remove all blocking rules, rate limits, traffic counters, and Wi-Fi bans managed by Client Manager. Device remarks will be preserved.')),
 			E('p', {}, [
-				E('label', { 'class': 'cm-check-label' }, [
+				E('label', {}, [
 					removeStaticCheck,
 					' ',
 					_('Also delete static DHCP leases created by Client Manager')
 				])
 			]),
-			E('div', { 'class': 'right cm-modal-actions' }, [
+			E('div', { 'class': 'right' }, [
 				cancelBtn,
+				' ',
 				confirmBtn
 			])
 		]);
@@ -1698,23 +1611,22 @@ return view.extend({
 	render: function(results) {
 		this.initState(results[0], results[1], results[2]);
 
-		this.statusAlertsEl = E('div', { 'class': 'cm-status-alerts' });
-		this.pollBannerEl = E('div', { 'class': 'cm-poll-banner' });
-		this.noticeEl = E('div', { 'class': 'cm-notice-banner' });
-		this.toastContainerEl = E('div', { 'class': 'cm-toast-container', 'role': 'status', 'aria-live': 'polite' });
-		this.tabMenuEl = E('ul', { 'class': 'cbi-tabmenu cm-tabmenu' });
-		this.summaryEl = E('span', { 'class': 'cm-summary' });
-		this.tableEl = E('table', { 'class': 'table cbi-section-table cm-table' });
+		this.statusAlertsEl = E('div', { 'class': 'cm-alerts' });
+		this.tables = {
+			online: E('table', { 'class': 'table cbi-section-table' }),
+			offline: E('table', { 'class': 'table cbi-section-table' }),
+			blocked: E('table', { 'class': 'table cbi-section-table' })
+		};
 
 		var searchInput = E('input', {
 			'type': 'text',
-			'class': 'cbi-input-text cm-search',
+			'class': 'cbi-input-text',
 			'placeholder': _('Search name, IP, or MAC...'),
 			'input': L.bind(this.handleSearchInput, this)
 		});
 
 		var intervalSelect = E('select', {
-			'class': 'cbi-input-select cm-interval',
+			'class': 'cbi-input-select',
 			'change': L.bind(this.handleIntervalChange, this)
 		}, [
 			E('option', { 'value': '1', 'selected': this.refreshInterval === 1 ? 'selected' : null }, _('Refresh: 1s')),
@@ -1736,94 +1648,71 @@ return view.extend({
 		}, _('Clear all rules'));
 
 		var styleEl = E('style', {}, [
-			'.cbi-map > h2.cm-title { margin-bottom: 0 !important; }',
-			'.cbi-map > .cbi-map-descr.cm-descr { margin: 14px 0 !important; padding: 0 24px !important; opacity: 0.85; line-height: 1.5; }',
-			'.cm-status-alerts:empty, .cm-poll-banner:empty, .cm-notice-banner:empty { display: none; margin: 0; padding: 0; }',
-			'.cbi-map .cbi-section.cm-section { margin-top: 0 !important; padding: 16px 24px 22px !important; box-sizing: border-box; }',
-			'.cm-tabmenu { margin: 0 0 14px 0 !important; padding: 0 !important; }',
-			'.cm-tabmenu > li { margin: 0 8px 0 0 !important; padding: 0 !important; height: auto !important; line-height: normal !important; border-radius: 6px !important; }',
-			'.cm-tabmenu > li > a { display: inline-flex !important; align-items: center; gap: 6px; padding: 6px 14px !important; min-height: 0 !important; height: auto !important; line-height: 1.35 !important; font-size: 0.92em !important; }',
-			'.cm-tab-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 17px; padding: 0 5px; border-radius: 999px; font-size: 0.78em; font-weight: 600; line-height: 1; background: rgba(128, 128, 128, 0.16); color: inherit; }',
-			'.cm-tab-count-blocked { background: rgba(220, 38, 38, 0.14); color: #dc2626; }',
-			'.cm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin: 0 0 16px 0; border-radius: 8px; background: rgba(128, 128, 128, 0.06); }',
-			'.cm-toolbar-left, .cm-toolbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }',
-			'.cm-summary { font-weight: 600; margin-right: 6px; white-space: nowrap; }',
-			'.cm-search { min-width: 210px; }',
-			'.cm-interval { width: auto; }',
-			'.cm-table-wrap { width: 100%; overflow-x: auto; }',
-			'.cm-table { width: 100%; margin: 0; }',
-			'.cm-table .th, .cm-table .td { padding: 11px 14px; vertical-align: middle; }',
-			'.cm-table .cbi-section-table-row:hover { background: rgba(128, 128, 128, 0.04); }',
-			'.cm-empty-cell { padding: 36px 16px !important; opacity: 0.7; }',
-			'.cm-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px 0; padding: 12px 16px; border-radius: 8px; }',
-			'.cm-inline-notice.alert-message.notice { background: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }',
-			'.cm-banner-text { flex: 1 1 auto; }',
-			'.cm-banner-action, .cm-banner-close { flex: 0 0 auto; }',
+			'.cm-alerts:empty { display: none; }',
+			'.cbi-section-node-tabbed > .cm-toolbar { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--control-gap, .5rem); padding: var(--field-gap, .75rem) var(--section-inset, 1rem) 0; margin: 0; }',
+			'.cm-toolbar-spacer { flex: 1 1 auto; }',
+			'.cbi-section-node-tabbed > .cm-toolbar > input { width: auto; min-width: 15em; margin: 0; }',
+			'.cbi-section-node-tabbed > .cm-toolbar > select { width: auto; margin: 0; }',
+			'.cm-tabgroup > [data-tab-active="false"] { display: none; }',
 			'.cm-sortable { cursor: pointer; user-select: none; }',
-			'.cm-row-offline { opacity: 0.65; }',
-			'.cm-mono { font-family: monospace; }',
-			'.cm-signal { font-size: 0.85em; opacity: 0.75; }',
-			'.cm-muted { opacity: 0.6; }',
-			'.cm-icon-btn { background: none; border: none; cursor: pointer; padding: 0 4px; color: inherit; opacity: 0.75; }',
-			'.cm-icon-btn:hover { opacity: 1; }',
-			'.cm-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 0.85em; margin: 1px 4px 1px 0; border: 1px solid currentColor; }',
-			'.cm-badge-self { color: #2b6cb0; }',
-			'.cm-badge-blocked { color: #c53030; font-weight: 600; }',
-			'.cm-badge-limit { color: #b7791f; }',
-			'.cm-actions { display: inline-flex; flex-wrap: nowrap; gap: 6px; }',
-			'.cm-field-error { color: #c53030; font-size: 0.9em; margin-top: 4px; }',
-			'.cm-field-warn { color: #b7791f; font-size: 0.9em; margin-top: 4px; }',
-			'.cm-field-hint { opacity: 0.75; font-size: 0.9em; margin-top: 4px; }',
-			'.cm-check-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }',
-			'.cm-confirm-box { padding: 12px 14px; border-radius: 8px; background: rgba(128, 128, 128, 0.08); border: 1px solid rgba(128, 128, 128, 0.18); margin-bottom: 12px; }',
-			'.cm-confirm-name { font-weight: 600; font-size: 1.05em; margin-bottom: 4px; }',
-			'.cm-confirm-meta { font-size: 0.9em; opacity: 0.8; }',
-			'.cm-confirm-desc { margin: 0 0 12px 0; line-height: 1.55; }',
-			'.cm-confirm-warn { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; background: rgba(217, 119, 6, 0.12); border: 1px solid rgba(217, 119, 6, 0.35); color: #b45309; font-size: 0.92em; line-height: 1.45; }',
-			'.cm-modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 16px; }',
-			'.cm-toast-container { position: fixed; top: 24px; right: 24px; z-index: 10050; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; max-width: calc(100vw - 32px); }',
-			'.cm-toast { pointer-events: auto; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 16px; min-width: 220px; max-width: 420px; border-radius: 10px; background: #1e293b; color: #f8fafc; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16); border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.95em; line-height: 1.4; opacity: 0; transform: translateY(-8px); transition: opacity 0.22s ease, transform 0.22s ease; }',
-			'.cm-toast.cm-toast-show { opacity: 1; transform: translateY(0); }',
-			'.cm-toast-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; font-size: 0.85em; font-weight: 700; }',
-			'.cm-toast-success .cm-toast-icon { background: #10b981; color: #ffffff; }',
-			'.cm-toast-warning .cm-toast-icon { background: #f59e0b; color: #ffffff; }',
-			'.cm-toast-error .cm-toast-icon { background: #ef4444; color: #ffffff; }',
-			'.cm-toast-info .cm-toast-icon { background: #3b82f6; color: #ffffff; }',
-			'.cm-toast-text { flex: 1 1 auto; word-break: break-word; }',
-			'@media (max-width: 768px) { .cbi-map > .cbi-map-descr.cm-descr { margin: 10px 0 !important; padding: 0 14px !important; } .cbi-map .cbi-section.cm-section { padding: 12px 14px 16px !important; } .cm-toolbar { padding: 10px 12px; } .cm-toast-container { top: 14px; right: 14px; left: 14px; align-items: stretch; } .cm-toast { max-width: none; } }'
+			'.cm-nowrap { white-space: nowrap; overflow-wrap: normal; }',
+			'.cm-field-msg:empty { display: none; }',
+			'.cm-field-error { color: #c53030; }',
+			'.cm-field-warn { color: #b7791f; }'
 		].join('\n'));
+
+		var paneOnline = E('div', {
+			'data-tab': 'online',
+			'data-tab-title': _('Online'),
+			'data-tab-active': 'false'
+		}, [this.tables.online]);
+
+		var paneOffline = E('div', {
+			'data-tab': 'offline',
+			'data-tab-title': _('Offline'),
+			'data-tab-active': 'false'
+		}, [this.tables.offline]);
+
+		var paneBlocked = E('div', {
+			'data-tab': 'blocked',
+			'data-tab-title': _('Blocked'),
+			'data-tab-active': 'false'
+		}, [this.tables.blocked]);
+
+		var groupEl = E('div', {
+			'class': 'cbi-section-node cbi-section-node-tabbed cm-tabgroup',
+			'data-tab-group': '0'
+		}, [
+			E('div', { 'class': 'cm-toolbar' }, [
+				searchInput,
+				E('span', { 'class': 'cm-toolbar-spacer' }),
+				intervalSelect,
+				refreshNowBtn,
+				clearAllBtn
+			]),
+			paneOnline,
+			paneOffline,
+			paneBlocked
+		]);
+
+		this.sectionEl = E('div', { 'class': 'cbi-section' }, [groupEl]);
 
 		this.renderStatusAlerts();
 		if (this.initialError)
 			this.showPollError(this.initialError);
-		this.renderSummary();
 		this.renderTable();
 		this.applyPollSchedule();
 
+		ui.tabs.initTabGroup([paneOnline, paneOffline, paneBlocked]);
+		this.updateTabTitles();
+
 		return E('div', { 'class': 'cbi-map' }, [
 			styleEl,
-			this.toastContainerEl,
-			E('h2', { 'class': 'cm-title' }, _('Client Manager')),
-			E('div', { 'class': 'cbi-map-descr cm-descr' },
+			E('h2', { 'name': 'content' }, _('Client Manager')),
+			E('div', { 'class': 'cbi-map-descr' },
 				_('View connected LAN devices, set custom remarks and static IPv4 leases, block access, or limit internet speeds.')),
 			this.statusAlertsEl,
-			this.pollBannerEl,
-			this.noticeEl,
-			E('div', { 'class': 'cbi-section cm-section' }, [
-				this.tabMenuEl,
-				E('div', { 'class': 'cm-toolbar' }, [
-					E('div', { 'class': 'cm-toolbar-left' }, [
-						this.summaryEl,
-						searchInput
-					]),
-					E('div', { 'class': 'cm-toolbar-right' }, [
-						intervalSelect,
-						refreshNowBtn,
-						clearAllBtn
-					])
-				]),
-				E('div', { 'class': 'cm-table-wrap' }, [this.tableEl])
-			])
+			this.sectionEl
 		]);
 	}
 });
